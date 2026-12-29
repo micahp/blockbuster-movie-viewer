@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const src=require('node:fs').readFileSync('src/game.js','utf8')
 const cut=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)))
 const {abs,max,min,PI:pi}=Math,clamp=(x,a,b)=>max(a,min(b,x))
-const dummy=()=>({rotation:{},position:{},scale:{set(){}},clone(){return dummy()}})
+const snackRack=()=>{}, coolerStock=()=>{},dummy=()=>({rotation:{},position:{},scale:{set(){}},clone(){return dummy()}})
 const group=dummy,store={},s={add(){}},shadow=dummy,b=dummy,e=dummy,sign=dummy,label=dummy,ticketSign=dummy,face=dummy,mesh=dummy,batch=dummy,cover=dummy,glass={},desk=dummy(),T={CylinderGeometry:class{}},k=1,y=1,metal=1,navy=1,black=1,w=1,lights=1
 const jackets={},racks=[]
 function bay(x,z,rot,count,title,back=false){

@@ -16,3 +16,19 @@ for(let t of slots){
 focus=slots[0];slots[4].out=true;press('KeyE');press('ArrowRight');assert.equal(focus.col,2)
 console.log('768 starting positions, all four directions, rack boundaries, Escape, pickup dispatch and empty slot passed')
 `)
+// Both sides of the snack display and all three cooler doors.
+const {PI:pi,sin,cos,abs}=Math,clamp=(a,b,c)=>Math.min(c,Math.max(a,b))
+const pos={x:0,z:0}
+eval(cut('const fixtureViews=', 'function applyViewLink')+cut('function moveRack','function action')+ `
+for (const [x,z,name] of [[-5.68,8.99,'Candy'],[-5.68,6.01,'Candy'],[-8.4,10.94,'Drinks'],[-8.4,12.08,'Drinks'],[-8.4,13.22,'Drinks']]){
+ pos.x=x;pos.z=z;focus=nearbyFixture()
+ assert.equal(focus.name,name)
+ for(let i=0;i<12;i++){moveRack('ArrowRight');moveRack('ArrowUp')}
+ assert.equal(focus.u,focus.extent)
+ assert.equal(focus.h,name==='Candy'?1.36:1.88)
+ for(let i=0;i<12;i++){moveRack('ArrowLeft');moveRack('ArrowDown')}
+ assert.equal(focus.u,-focus.extent);assert.equal(focus.h,.43)
+}
+pos.x=0;pos.z=11.84;assert.equal(nearbyFixture(),null)
+console.log('Both candy faces, three cooler doors and pan limits passed')
+`)

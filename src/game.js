@@ -70,11 +70,155 @@ for(let i=-10;i<=10;i+=2)b(glass,k,i,2,.02,.075,4.1,.07)
 for(let i of [.16,1.04,2.75,3.52])b(glass,k,0,i,.02,W,.085,.09)
 b(glass,navy,0,3.45,.06,W,1.32,.1);ticketSign(glass,0,3.12,.16,1.1)
 for(let i of [-1,1])b(glass,metal,i*.18,1.23,.12,.05,.61,.06)
+// Atlas cells are inset to keep the neighboring product out of the mipmaps.
+function printStock(file) {
+ const map=new T.TextureLoader().load(file,()=>{redraw=true})
+ map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+ return new T.MeshStandardMaterial({map,roughness:.48})
+}
+const cartons=printStock('candy.png'),labelsPET=printStock('drinks.png')
+function panel(geo,i){
+ const uv=geo.attributes.uv
+ for(let j=0;j<uv.count;j++)uv.setXY(j,(i%2+.012+.976*uv.getX(j))/2,1-(Math.floor(i/2)+.976-.95*uv.getY(j))/4)
+ return geo
+}
+const inks=[0xefad05,0xb21426,0xffc925,0x005535,0xdf5315,0xdbee02,0x50156f,0xb41526]
+const boxes=inks.map((col,i)=>panel(new T.PlaneGeometry(1,1),i))
+function carton(p,i,x,h,z,width,height,depth,tilt){
+ const q=group(p,x,h,z)
+ q.rotation.y=tilt;q.rotation.x=-.075
+ b(q,inks[i],0,0,0,width,height,depth)
+ mesh(q,boxes[i],cartons,0,0,depth/2+.0006).scale.set(width*.997,height*.989,1)
+ mesh(q,boxes[i],cartons,0,height/2+.0005,0).rotateX(-pi/2).scale.set(width*.98,depth*.95,1)
+}
+function priceTag(price,title){
+ let m=paint((a,W,H)=>{
+  a.fillStyle='#f8f5e5';a.fillRect(0,0,W,H)
+  a.fillStyle='#fbd332';a.fillRect(W*.57,0,W*.43,H)
+  a.fillStyle='#0a1840';a.font='bold 31px Arial';a.fillText(title,9,36,275)
+  for(let i=0;i<65;i++)a.fillRect(9+4*i,47,1+(i*7%3),28)
+  a.font='900 68px Arial';a.fillText(price,305,68,192)
+ },512,88);m.transparent=false;return m
+}
+function snackRack(root){
+ const names=['MILK DUDS','SKITTLES','PEANUT M&M’S','JUNIOR MINTS','REESE’S PIECES','SOUR PATCH KIDS','RAISINETS','TWIZZLERS']
+ const tags=names.map(n=>priceTag('$1.29',n))
+ const dark=0x192338,chrome=0x9aabb9
+ b(root,dark,0,.101,0,3.76,.19,.89)
+ b(root,0x112447,0,.81,0,3.7,1.36,.105)
+ for(let x of [-1.86,0,1.86]){
+  b(root,navy,x,.80,0,.049,1.57,.906)
+  for(let z of [-.46,.46])b(root,chrome,x,.81,z,.033,1.56,.028)
+ }
+ for(let side of [0,1]){
+  const p=group(root);p.rotation.y=pi*side
+  for(let j=0;j<7;j++){
+   let base=.191+j*.201
+   b(p,dark,0,base,.259,3.71,.022,.408)
+   b(p,0x123b7c,0,base-.012,.464,3.71,.041,.012)
+   b(p,chrome,0,base+.039,.466,3.7,.005,.005)
+   for(let i=0;i<16;i++){
+    let x=(i-7.5)*.229,id=(Math.floor(i/4)+[0,4,2,6,1,5,3][j]+side*2)%8
+    let w=.199+(id%3)*.009,h=w*(.506+.013*(id%4))
+    let seed=(i*89+j*37+side*17)%29
+    for(let n=0;n<3;n++){
+     if(n===0&&seed<3||n===1&&seed===0)continue
+     carton(p,id,x,base+.017+h/2,.405-.083*n-.0011*seed,w,h,.056,(seed%9-4)*.02)
+    }
+    if(i%4===1)face(p,tags[id],x+.112,base-.012,.473,.222,.038)
+    if(i%2===0)b(p,chrome,x-.112,base+.019,.464,.004,.053,.005)
+   }
+  }
+  b(p,navy,0,1.592,.14,3.74,.242,.068)
+  label(p,'MOVIE CANDY',0,1.6,.177,2.01,.213)
+  for(let x of [-1.45,1.45])label(p,'$1.29',x,1.6,.178,.56,.167,'#fff','#b61a23')
+ }
+ batch(root)
+}
+const drinks=['COCA-COLA','PEPSI','SPRITE','DR PEPPER','MOUNTAIN DEW','FANTA','AQUAFINA','DIET COKE']
+const liquids=[0x321611,0x241310,0x008143,0x3d1112,0x6aab16,0xe05c05,0x83b3cf,0x2a1612]
+const caps=[0xd20c18,0x143d88,0x02825b,0x83142f,0x329225,0x154d9e,0x20479a,0xb5b9c3]
+function profile(points,steps=18){
+ return new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r,y)),steps)
+}
+const pet=profile([[0,.004],[.029,.002],[.037,.01],[.038,.026],[.033,.044],[.032,.054],[.038,.078],[.038,.152],[.036,.165],[.032,.176],[.018,.194],[.015,.204],[.015,.216]])
+const straightPET=profile([[0,.002],[.031,.002],[.037,.008],[.038,.019],[.036,.031],[.038,.045],[.037,.148],[.038,.166],[.036,.179],[.026,.192],[.015,.2],[.015,.216]])
+const waterPET=profile([[0,.002],[.032,.002],[.038,.012],[.038,.023],[.035,.029],[.038,.035],[.035,.041],[.038,.047],[.035,.053],[.038,.059],[.038,.152],[.035,.158],[.038,.164],[.035,.17],[.038,.176],[.032,.188],[.015,.204],[.015,.216]])
+const capGeo=new T.CylinderGeometry(.016,.016,.018,16)
+const ringGeo=new T.CylinderGeometry(.018,.018,.003,16)
+const glossy=liquids.map(color=>new T.MeshPhongMaterial({color,shininess:55,specular:0x979dab}))
+const wraps=drinks.map((_,i)=>panel(new T.CylinderGeometry(.0387,.0387,.079,18,1,true,-1.74,3.48),i))
+const contact=paint((a,W,H)=>{
+ const g=a.createRadialGradient(W/2,H/2,5,W/2,H/2,W*.49)
+ g.addColorStop(0,'#05091dde');g.addColorStop(.62,'#03081291');g.addColorStop(1,'#00000000')
+ a.fillStyle=g;a.fillRect(0,0,W,H)
+},64,64)
+contact.depthWrite=false
+const bottleTags=drinks.map(n=>priceTag('$1.19',n))
+function coolerStock(cooler,i){
+ const frame=0x18212a, silver=0x87949b
+ b(cooler,frame,0,1.13,-.13,1.13,2.26,.54,.022)
+ b(cooler,0x081526,0,1.04,.144,1.055,1.76,.012)
+ for(let x of [-.542,.542]){
+  b(cooler,frame,x,1.05,.34,.057,1.77,.49)
+  b(cooler,lights,x*.92,1.05,.494,.017,1.69,.029)
+ }
+ // Backlit fascia uses the same artwork as the drinks.
+ b(cooler,frame,0,2.084,.34,1.13,.377,.51,.016)
+ const hero=[0,1,2][i]
+ b(cooler,[0xc21523,0x112e89,0x047745][i],0,2.087,.599,1.045,.293,.009)
+ const badge=panel(new T.PlaneGeometry(.726,.292),hero),uv=badge.attributes.uv
+ for(let j=0;j<uv.count;j++)uv.setX(j,(hero%2+.49)/2+(uv.getX(j)-(hero%2+.49)/2)*.59)
+ mesh(cooler,badge,labelsPET,0,2.087,.606)
+ for(let x of [-.43,.43])for(let h of [2.04,2.08,2.12])b(cooler,w,x,h,.611,.12,.007,.005)
+ b(cooler,frame,0,.094,.3,1.13,.188,.61)
+ for(let j=0;j<6;j++)b(cooler,0x080d16,0,.04+.021*j,.609,.92,.012,.005)
+ for(let row=0;row<6;row++){
+  let base=.209+row*.279
+  b(cooler,silver,0,base,.355,1.02,.013,.393)
+  b(cooler,0x23364d,0,base-.005,.554,1.025,.032,.014)
+  for(let col=0;col<10;col++){
+   let id=[[7,0,3,0,7,0],[6,1,4,1,3,1],[6,5,2,4,5,2]][i][row]
+   if(col>4&&row%2===0)id=[3,4,5][i]
+   let x=(col-4.5)*.097
+   if(col===2||col===7)face(cooler,bottleTags[id],x,base-.004,.565,.16,.028)
+   for(let n=0;n<2;n++){
+    let seed=(col*19+row*7+i*11)%31
+    if(!n&&seed<3)continue
+    const bottle=group(cooler,x,base+.007,.483-n*.111-.0005*seed)
+    face(bottle,contact,0,.0009,0,.097,.097).rotation.x=-pi/2
+    bottle.rotation.y=(seed%11-5)*.056
+    bottle.scale.y=[1.03,.97,1.025,.99,1.01,.96,1.05,1.03][id]
+    mesh(bottle,id===6?waterPET:[1,3,4].includes(id)?straightPET:pet,glossy[id])
+    mesh(bottle,wraps[id],labelsPET,0,.115,0)
+    mesh(bottle,capGeo,caps[id],0,.219,0)
+    mesh(bottle,ringGeo,0xc6d8db,0,.206,0)
+   }
+  }
+ }
+ for(let x of [-.527,.527])b(cooler,silver,x,1.037,.594,.023,1.71,.043)
+ for(let y of [.695,1.334])b(cooler,k,-.474,y,.646,.036,.04,.1)
+ b(cooler,frame,-.474,1.015,.696,.038,.682,.052,.01)
+ batch(cooler)
+ let pane=paint((a,W,H)=>{
+  a.fillStyle='rgba(167,215,255,.055)';a.fillRect(0,0,W,H)
+  a.transform(1,-.32,.04,1,0,0)
+  for(let j=0;j<4;j++){
+   a.fillStyle='rgba(238,249,255,.13)';a.fillRect(86,112+j*270,303,14)
+   a.fillStyle='rgba(255,255,255,.065)';a.fillRect(86,127+j*270,302,28)
+  }
+ },512,1024)
+ pane.depthWrite=false;face(cooler,pane,0,1.04,.616,1.029,1.696)
+}
+
 const desk=group(s,4.9,0,8.74);desk.rotation.y=-pi/2
 b(desk,black,0,.07,0,1.36,.14,.62);b(desk,navy,0,.53,0,1.43,.89,.704,.035);b(desk,y,0,.986,0,1.51,.075,.779,.035)
 let ticket=group(desk,-.32,.56,.356);ticket.rotation.z=.18;b(ticket,y,0,0,0,.609,.268,.008);b(ticket,navy,0,0,.006,.587,.245,.009);sign(ticket,'BLOCKBUSTER',0,.035,.013,.555,.119);sign(ticket,'VIDEO',.113,-.066,.013,.24,.083)
 b(desk,k,.395,.516,.355,.55,.742,.09,.02)
-for(let j=0;j<5;j++){let h=.237+.14*j;b(desk,metal,.395,h-.044,.412,.53,.014,.082);for(let i=0;i<3;i++)sign(desk,['TWIX','M&M’s','Reese’s','Snickers','KitKat'][(i+j)%5],.222+.173*i,h,.427,.153,.061,'white',['#be1722','#e69a0c','#431a15','#14458c'][(j*3+i)%4])}
+for(let j=0;j<5;j++){
+ let h=.237+.14*j;b(desk,metal,.395,h-.044,.412,.53,.014,.082)
+ for(let i=0;i<3;i++)carton(desk,(i+3*j)%8,.222+.173*i,h,.438,.158,.083,.04,0)
+}
 let beige=0xd0c4ac,pc=group(desk,-.345,1.025,-.033);pc.rotation.y=.18;b(pc,beige,0,.052,0,.49,.1,.392,.011);b(pc,beige,0,.295,0,.447,.382,.397,.027);b(pc,k,0,.308,.194,.38,.292,.034,.017);sign(pc,'BLOCKBUSTER',0,.33,.212,.271,.047,'#89ffad');sign(pc,'01  RENTAL     02  RETURN',0,.27,.212,.262,.024,'#89ffad')
 for(let i=0;i<16;i++)b(pc,k,.224,.38,i*.013-.116,.002,.081,.006)
 b(desk,beige,-.317,1.043,.273,.479,.037,.159,.01)
@@ -278,38 +422,12 @@ for(let x of [-2.86,2.86]){
 }
 // Packaged candy and popcorn.
 let treats=group(s,-5.68,0,7.42);block(-5.68,7.42,3.82,.95,treats)
-let wrapper=[]
-let candy=['SOUR BITES','TWISTS','POPCORN','GUMMIES','CHOCOLATE','MILK DUDS'],hues=['#60a614','#ca233a','#ffbd19','#ea5822','#512321','#e4a61f']
-b(treats,k,0,.73,0,3.78,1.46,.24)
-for(let rot of [0,pi]){
- let p=group(treats);p.rotation.y=rot
- for(let j=0;j<5;j++){
- b(p,navy,0,.16+j*.248,.27,3.79,.05,.39)
- b(p,y,0,.16+j*.248,.47,3.79,.027,.012)
- for(let i=0;i<16;i++){
- let id=(Math.floor(i/4)+j)%6,xx=(i-7.5)*.235,h=.281+j*.248
- b(p,parseInt(hues[id].slice(1),16),xx,h,.333,.216,.18,.174)
- if(!wrapper[id])wrapper[id]=sign(p,candy[id],xx,h,.424,.2,.071,id===2?'#b92419':'#fff').material;else face(p,wrapper[id],xx,h,.424,.2,.071)
- }
- }
- label(p,'3 FOR $3',0,1.438,.156,1.84,.301,'#fff','#cc1f24')
-}
-batch(treats);shadow(store,-5.68,7.42,5.2,2.43)
+snackRack(treats);shadow(store,-5.68,7.42,5.2,2.43)
 for(let i=0;i<3;i++){
- let cooler=group(s,-9.92,0,10.94+i*1.14);cooler.rotation.y=pi/2
- block(-9.92,cooler.position.z,1,1.14,cooler)
- b(cooler,k,0,1.13,0,1.135,2.26,.82,.026)
- label(cooler,['ICE COLD','DRINKS','LEMONADE'][i],0,2.04,.421,1.045,.331,'#fff',['#b51922','#13458a','#188449'][i])
- for(let j=0;j<6;j++){
- b(cooler,metal,0,.22+j*.267,.47,1.05,.027,.22)
- for(let n=0;n<6;n++){
- let x=(n-2.5)*.161,h=.337+j*.267
- mesh(cooler,new T.CylinderGeometry(.056,.068,.2,10),[0x321919,0x19702a,0xee9918][(i+j)%3],x,h,.481)
- mesh(cooler,new T.CylinderGeometry(.067,.067,.095,10),[0xd9262a,0x196de4,0x89cd32][(i+j)%3],x,h,.481)
- b(cooler,w,x,h+.106,.481,.066,.025,.067)
- }}
- for(let u of [-1,1])b(cooler,lights,.51*u,1.014,.576,.024,1.65,.021)
- batch(cooler)
+ const cooler=group(s,-9.92,0,10.94+i*1.14);cooler.rotation.y=pi/2
+ block(-9.83,cooler.position.z,1.21,1.14,cooler)
+ coolerStock(cooler,i)
+ shadow(store,-9.57,cooler.position.z,1.96,1.69)
 }
 // Overhead CRTs, framed by the ceiling mounts.
 for(let [x,z,idx] of [[-2.83,4.19,5],[2.83,4.19,9],[-3.3,-6.51,21],[3.3,-6.51,4]]){
@@ -339,7 +457,7 @@ function loadRear(i){
  sticker.material.map?.dispose();sticker.material.map=texture;sticker.material.needsUpdate=true
 }
 let pos=player.position,heading=pi,yaw=0,pitch=.22,dist=3.16,walk=0,phase=0,motion=0,turn=0,focus=null,busy=null,held=null,peek=0,time=0,flash=0,notes='',keys={},joy={x:0,y:0},actor,bones={},rest={},world={},q0={},up=V(0,1,0),clock=new T.Clock()
-function reset(){leaveRack();pos.set(-.31,0,11.84);heading=pi;yaw=0;pitch=.22;dist=3.16;busy=null;motion=0;walk=0;peek=0;held=null;carry.visible=false;heldBag.length=0;for(let t of slots)if(t.out)t.show(true);$('tag').hidden=true;keys={};say('Walk forward to Staff Picks',4)}
+function reset(){leaveRack();pos.set(-.31,0,11.84);heading=pi;yaw=0;pitch=.22;dist=3.16;busy=null;motion=0;walk=0;peek=0;held=null;carry.visible=false;heldBag.length=0;for(let t of slots)if(t.out)t.show(true);$('tag').hidden=true;keys={};say('',0)}
 function say(str,d=2.6){notes=str;flash=time+d}
 function rotate(y){return V(sin(y),0,cos(y))}
 function delta(a,b){return Math.atan2(sin(b-a),cos(b-a))}
@@ -388,7 +506,7 @@ fetch('shopper.glb').then(r=>r.arrayBuffer()).then(buf=>new GLTFLoader().parse(b
  let d=m.children.find(a=>a.isBone);if(d){let v=d.getWorldPosition(V()).sub(m.getWorldPosition(V()));rest[m.name].len=v.length();world[m.name]=v.normalize()}
  else world[m.name]=V(0,1,0).applyQuaternion(q0[m.name])}})
   // Pose a few other customers and a cashier using the existing shopper skeleton.
- for(let [x,z,yaw0,size,tint] of [[5.88,8.68,-pi/2,.99,0x3379ce],[-5.98,-4.65,-pi/2,.94,0x924137],[5.98,-4.65,-pi/2,1.02,0x555a4b],[-6.2,8.67,pi,.96,0x6d455f]]){
+ for(let [x,z,yaw0,size,tint] of [[5.88,8.68,-pi/2,.99,0x3379ce],[-5.98,-4.65,-pi/2,.94,0x924137],[5.98,-4.65,-pi/2,1.02,0x555a4b],[-8.94,5.67,-pi/2,.96,0x6d455f]]){
  let person=cloneRig(actor);s.add(person);person.position.set(x,0,z);person.scale.setScalar(size);person.rotation.y=yaw0
  person.traverse(o=>{
  if(o.isMesh&&/shell|sleeve|collar|Crown|visor/i.test(o.name))o.material=new T.MeshStandardMaterial({color:tint})
@@ -398,9 +516,34 @@ fetch('shopper.glb').then(r=>r.arrayBuffer()).then(buf=>new GLTFLoader().parse(b
  shadow(store,x,z,1.16,.92);block(x,z,.49,.41,person)
  }
 
- artworkReady.then(()=>{reset();clock.start();requestAnimationFrame(frame)}).catch(err=>{$('msg').textContent=String(err)})
+ artworkReady.then(()=>{reset();applyViewLink();clock.start();requestAnimationFrame(frame)}).catch(err=>{$('msg').textContent=String(err)})
 },e=>{$('msg').textContent='Model failed to load. '+e.message})).catch(err=>$('msg').textContent=String(err))
+// These views use the existing scene and leave the shopper by the fixture on exit.
+const fixtureViews={
+ candy:{name:'Candy',x:-5.68,z:7.9,rot:0,extent:1.31,h:1.01},
+ reverse:{name:'Candy',x:-5.68,z:6.94,rot:pi,extent:1.31,h:1.01},
+ drinks:{name:'Drinks',x:-9.3,z:12.08,rot:pi/2,extent:1.14,h:1.23}
+}
+function nearbyFixture(){
+ if(held||busy)return null
+ for(let f of Object.values(fixtureViews)){
+  let dx=pos.x-f.x,dz=pos.z-f.z,d=dx*sin(f.rot)+dz*cos(f.rot),u=dx*cos(f.rot)-dz*sin(f.rot)
+  if(d>.25&&d<1.65&&abs(u)<f.extent+.58)return {...f,u:clamp(u,-f.extent,f.extent),fixture:true}
+ }
+ return null
+}
+function applyViewLink(){
+ const f=fixtureViews[location.hash.slice(1)]
+ if(!f||busy||held||inspecting)return
+ document.body.classList.add('walking')
+ leaveRack()
+ yaw=f.rot;heading=yaw+pi;pos.set(f.x+sin(yaw)*1.33,0,f.z+cos(yaw)*1.33)
+ focus={...f,fixture:true,u:0}
+ engage()
+}
+addEventListener('hashchange',applyViewLink)
 function candidate(){
+ let nearby=nearbyFixture();if(nearby)return focus?.fixture&&focus.rot===nearby.rot&&abs(focus.u-nearby.u)<.03?focus:nearby
  let best=1.32,choice=null
  for(let t of slots){
  if(abs(t.p.x-pos.x)>1.6||abs(t.p.z-pos.z)>1.6)continue
@@ -428,6 +571,11 @@ function moveRack(code){
  let dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,-1],ArrowUp:[0,1]}[code]
  if(!dir)return
  let t=focus
+ if(t.fixture){
+  t.u=clamp(t.u+dir[0]*.39,-t.extent,t.extent)
+  t.h=clamp(t.h+dir[1]*.25,.43,t.name==='Candy'?1.36:1.88)
+  redraw=true;return
+ }
  for(let i=1;i<=48;i++){
  let next=slots.find(a=>a.root===t.root&&a.side===t.side&&a.row===t.row+dir[1]*i&&a.col===t.col+dir[0]*i)
  if(!next)break
@@ -438,6 +586,7 @@ function action(){
  if(busy)return
  if(held){start(held,true);return}
  if(!browsing){engage();return}
+ if(focus.fixture){leaveRack();return}
  walkingRack=true;leaveRack();start(focus);if(!busy)walkingRack=false
 }
 $('rackPad').onclick=ev=>{let key=ev.target.dataset.key;if(key==='exit')leaveRack();else moveRack(key)}
@@ -475,13 +624,19 @@ function go(dt){
  heading+=delta(heading,Math.atan2(v.x,v.z))*min(1,dt*13)
  pos.addScaledVector(v,dt*1.63);collide(pos)}
  }
- let d=old.distanceTo(pos);phase=(phase+d*2*pi/1.18)%(2*pi);walk=lerp(walk,min(1,d/max(dt,.001)/1.42),min(1,dt*11))
+ let d=old.distanceTo(pos);if(d>.001)document.body.classList.add('walking');phase=(phase+d*2*pi/1.18)%(2*pi);walk=lerp(walk,min(1,d/max(dt,.001)/1.42),min(1,dt*11))
  player.rotation.y=heading;floorShadow.position.set(pos.x,.007,pos.z)
 }
 let lean=0
 function view(dt){
  player.visible=!browsing;floorShadow.visible=!browsing
  if(browsing){
+ if(focus.fixture){
+  let f=focus,n=rotate(f.rot),aim=V(f.x,f.h,f.z).addScaledVector(rotate(f.rot+pi/2),f.u)
+  c.position.copy(aim).addScaledVector(n,c.aspect<1?.85:1.04);c.position.y+=.08;c.lookAt(aim)
+  for(let a of bounds)a.obj.visible=!a.obj.userData.title
+  return
+ }
  let f=focus,n=f.normal,aim=f.p.clone();aim.y=clamp(aim.y,.49,1.59)
  let tangent=V(n.z,0,-n.x)
  if(c.aspect>1.2)aim.addScaledVector(tangent,.19)
@@ -489,7 +644,7 @@ function view(dt){
  for(let a of bounds)a.obj.visible=a.obj===f.root||!a.obj.userData.title
  return
  }
- let side=busy?1:0;lean=lerp(lean,focus||held?1:0,min(1,dt*5));peek=lerp(peek,side,min(1,dt*(side?5:2.4)))
+ let side=busy?1:0;lean=lerp(lean,(focus&&!focus.fixture)||held?1:0,min(1,dt*5));peek=lerp(peek,side,min(1,dt*(side?5:2.4)))
  let angle=yaw+delta(yaw,heading+pi+1.26)*peek
  let target=pos.clone().addScaledVector(rotate(yaw+pi/2),lean*(1-peek)*(c.aspect<.9?.24:.43)).add(V(0,lerp(1.06+.17*lean,1.21,peek),0)).addScaledVector(rotate(heading),peek*.25)
  let radius=lerp(dist*(1-.22*lean),1.78,peek),dy=Math.tan(lerp(pitch,.22,peek))*radius
@@ -509,6 +664,13 @@ function view(dt){
 let last=null,mode=''
 function ui(){
  if(inspecting)return;if(!busy&&!held&&!browsing)focus=candidate()
+ const fixture=focus?.fixture&&!held&&!busy
+
+ if(fixture){
+  mark.visible=false;$('tag').hidden=true;$('act').hidden=browsing
+  $('act').textContent='E   '+focus.name
+  $('msg').textContent='';last=null;return
+ }
  mark.visible=!!focus&&!busy&&!held&&browsing
  if(mark.visible){mark.position.copy(focus.p).addScaledVector(focus.normal,-.006);mark.rotation.order='YXZ';mark.rotation.set(-.095,focus.rot,0)}
  let item=held||focus,kind=held?'IN HAND':browsing?focus.root.userData.title:'ON SHELF'
@@ -518,9 +680,10 @@ function ui(){
  $('act').textContent=held?'B   ·   Bag item':browsing?'E   ·   Pick up':'E   ·   Browse'
  $('opts').hidden=!held;$('browse').hidden=true;last=item;mode=kind
  }
- $('msg').textContent=busy?'':flash>time&&(!item||heldBag.length)?notes:!item?'Approach a shelf':''
+ $('msg').textContent=busy?'':flash>time&&(!item||heldBag.length)?notes:''
 }
 $('act').onclick=()=>held?bag():action();$('back').onclick=action;$('bag').onclick=bag
+$('controls').onclick=()=>document.body.classList.toggle('showKeys')
 $('reset').onclick=()=>{yaw=heading-pi;pitch=.22;dist=3.16}
 onkeydown=e=>{
  if(e.key.startsWith('Arrow')||e.code==='Space'||e.code==='Enter')e.preventDefault()
@@ -532,7 +695,8 @@ onkeydown=e=>{
  else moveRack(e.code)
  return
  }
- if(e.repeat&&e.key.startsWith('Arrow')&&!keys[e.code])return;if(e.code==='KeyI'&&!e.repeat){inspectCase();return}
+ if(e.repeat&&e.key.startsWith('Arrow')&&!keys[e.code])return;if(e.code==='KeyH'&&!e.repeat){document.body.classList.toggle('showKeys');return}
+ if(e.code==='KeyI'&&!e.repeat){inspectCase();return}
  keys[e.code]=true;if(e.repeat)return
  if(['KeyE','Space','Enter'].includes(e.code))action();if(e.code==='KeyB')bag();if(e.code==='KeyR')reset()
 }
@@ -541,7 +705,7 @@ onblur=()=>{keys={};joy.x=joy.y=0}
 let drag=null
 r.domElement.onpointerdown=e=>{r.domElement.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,d:0}}
 r.domElement.onpointermove=e=>{if(!drag||browsing)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.d+=abs(dx)+abs(dy);drag.x=e.clientX;drag.y=e.clientY;yaw-=dx*.005;pitch=clamp(pitch+dy*.004,-.08,1.05)}
-r.domElement.onpointerup=e=>{if(drag&&drag.d<7&&!held&&!busy&&focus){
+r.domElement.onpointerup=e=>{if(drag&&drag.d<7&&!held&&!busy&&focus&&!focus.fixture){
 let ray=new T.Raycaster;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},c)
 let best=.22,choice=null
 for(let t of slots){if(t.root!==focus.root||t.side!==focus.side||t.out||(!browsing&&spot(t).distanceTo(pos)>1.55))continue

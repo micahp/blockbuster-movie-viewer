@@ -14851,6 +14851,121 @@
       return new _CylinderGeometry(data.radiusTop, data.radiusBottom, data.height, data.radialSegments, data.heightSegments, data.openEnded, data.thetaStart, data.thetaLength);
     }
   };
+  var LatheGeometry = class _LatheGeometry extends BufferGeometry {
+    /**
+     * Constructs a new lathe geometry.
+     *
+     * @param {Array<Vector2|Vector3>} [points] - An array of points in 2D space. The x-coordinate of each point
+     * must be greater than zero.
+     * @param {number} [segments=12] - The number of circumference segments to generate.
+     * @param {number} [phiStart=0] - The starting angle in radians.
+     * @param {number} [phiLength=Math.PI*2] - The radian (0 to 2PI) range of the lathed section 2PI is a
+     * closed lathe, less than 2PI is a portion.
+     */
+    constructor(points2 = [new Vector2(0, -0.5), new Vector2(0.5, 0), new Vector2(0, 0.5)], segments = 12, phiStart = 0, phiLength = Math.PI * 2) {
+      super();
+      this.type = "LatheGeometry";
+      this.parameters = {
+        points: points2,
+        segments,
+        phiStart,
+        phiLength
+      };
+      segments = Math.floor(segments);
+      phiLength = clamp(phiLength, 0, Math.PI * 2);
+      const indices = [];
+      const vertices = [];
+      const uvs = [];
+      const initNormals = [];
+      const normals = [];
+      const inverseSegments = 1 / segments;
+      const vertex2 = new Vector3();
+      const uv = new Vector2();
+      const normal = new Vector3();
+      const curNormal = new Vector3();
+      const prevNormal = new Vector3();
+      let dx = 0;
+      let dy = 0;
+      for (let j = 0; j <= points2.length - 1; j++) {
+        switch (j) {
+          case 0:
+            dx = points2[j + 1].x - points2[j].x;
+            dy = points2[j + 1].y - points2[j].y;
+            normal.x = dy * 1;
+            normal.y = -dx;
+            normal.z = dy * 0;
+            prevNormal.copy(normal);
+            normal.normalize();
+            initNormals.push(normal.x, normal.y, normal.z);
+            break;
+          case points2.length - 1:
+            initNormals.push(prevNormal.x, prevNormal.y, prevNormal.z);
+            break;
+          default:
+            dx = points2[j + 1].x - points2[j].x;
+            dy = points2[j + 1].y - points2[j].y;
+            normal.x = dy * 1;
+            normal.y = -dx;
+            normal.z = dy * 0;
+            curNormal.copy(normal);
+            normal.x += prevNormal.x;
+            normal.y += prevNormal.y;
+            normal.z += prevNormal.z;
+            normal.normalize();
+            initNormals.push(normal.x, normal.y, normal.z);
+            prevNormal.copy(curNormal);
+        }
+      }
+      for (let i = 0; i <= segments; i++) {
+        const phi = phiStart + i * inverseSegments * phiLength;
+        const sin2 = Math.sin(phi);
+        const cos2 = Math.cos(phi);
+        for (let j = 0; j <= points2.length - 1; j++) {
+          vertex2.x = points2[j].x * sin2;
+          vertex2.y = points2[j].y;
+          vertex2.z = points2[j].x * cos2;
+          vertices.push(vertex2.x, vertex2.y, vertex2.z);
+          uv.x = i / segments;
+          uv.y = j / (points2.length - 1);
+          uvs.push(uv.x, uv.y);
+          const x = initNormals[3 * j + 0] * sin2;
+          const y2 = initNormals[3 * j + 1];
+          const z = initNormals[3 * j + 0] * cos2;
+          normals.push(x, y2, z);
+        }
+      }
+      for (let i = 0; i < segments; i++) {
+        for (let j = 0; j < points2.length - 1; j++) {
+          const base = j + i * points2.length;
+          const a = base;
+          const b2 = base + points2.length;
+          const c2 = base + points2.length + 1;
+          const d = base + 1;
+          indices.push(a, b2, d);
+          indices.push(c2, d, b2);
+        }
+      }
+      this.setIndex(indices);
+      this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+      this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+      this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+    }
+    copy(source) {
+      super.copy(source);
+      this.parameters = Object.assign({}, source.parameters);
+      return this;
+    }
+    /**
+     * Factory method for creating an instance of this class from the given
+     * JSON object.
+     *
+     * @param {Object} data - A JSON object representing the serialized geometry.
+     * @return {LatheGeometry} A new instance.
+     */
+    static fromJSON(data) {
+      return new _LatheGeometry(data.points, data.segments, data.phiStart, data.phiLength);
+    }
+  };
   var PlaneGeometry = class _PlaneGeometry extends BufferGeometry {
     /**
      * Constructs a new plane geometry.
@@ -15204,6 +15319,91 @@
       this.specularIntensityMap = source.specularIntensityMap;
       this.specularColor.copy(source.specularColor);
       this.specularColorMap = source.specularColorMap;
+      return this;
+    }
+  };
+  var MeshPhongMaterial = class extends Material {
+    /**
+     * Constructs a new mesh phong material.
+     *
+     * @param {Object} [parameters] - An object with one or more properties
+     * defining the material's appearance. Any property of the material
+     * (including any property from inherited materials) can be passed
+     * in here. Color values can be passed any type of value accepted
+     * by {@link Color#set}.
+     */
+    constructor(parameters) {
+      super();
+      this.isMeshPhongMaterial = true;
+      this.type = "MeshPhongMaterial";
+      this.color = new Color(16777215);
+      this.specular = new Color(1118481);
+      this.shininess = 30;
+      this.map = null;
+      this.lightMap = null;
+      this.lightMapIntensity = 1;
+      this.aoMap = null;
+      this.aoMapIntensity = 1;
+      this.emissive = new Color(0);
+      this.emissiveIntensity = 1;
+      this.emissiveMap = null;
+      this.bumpMap = null;
+      this.bumpScale = 1;
+      this.normalMap = null;
+      this.normalMapType = TangentSpaceNormalMap;
+      this.normalScale = new Vector2(1, 1);
+      this.displacementMap = null;
+      this.displacementScale = 1;
+      this.displacementBias = 0;
+      this.specularMap = null;
+      this.alphaMap = null;
+      this.envMap = null;
+      this.envMapRotation = new Euler();
+      this.combine = MultiplyOperation;
+      this.reflectivity = 1;
+      this.refractionRatio = 0.98;
+      this.wireframe = false;
+      this.wireframeLinewidth = 1;
+      this.wireframeLinecap = "round";
+      this.wireframeLinejoin = "round";
+      this.flatShading = false;
+      this.fog = true;
+      this.setValues(parameters);
+    }
+    copy(source) {
+      super.copy(source);
+      this.color.copy(source.color);
+      this.specular.copy(source.specular);
+      this.shininess = source.shininess;
+      this.map = source.map;
+      this.lightMap = source.lightMap;
+      this.lightMapIntensity = source.lightMapIntensity;
+      this.aoMap = source.aoMap;
+      this.aoMapIntensity = source.aoMapIntensity;
+      this.emissive.copy(source.emissive);
+      this.emissiveMap = source.emissiveMap;
+      this.emissiveIntensity = source.emissiveIntensity;
+      this.bumpMap = source.bumpMap;
+      this.bumpScale = source.bumpScale;
+      this.normalMap = source.normalMap;
+      this.normalMapType = source.normalMapType;
+      this.normalScale.copy(source.normalScale);
+      this.displacementMap = source.displacementMap;
+      this.displacementScale = source.displacementScale;
+      this.displacementBias = source.displacementBias;
+      this.specularMap = source.specularMap;
+      this.alphaMap = source.alphaMap;
+      this.envMap = source.envMap;
+      this.envMapRotation.copy(source.envMapRotation);
+      this.combine = source.combine;
+      this.reflectivity = source.reflectivity;
+      this.refractionRatio = source.refractionRatio;
+      this.wireframe = source.wireframe;
+      this.wireframeLinewidth = source.wireframeLinewidth;
+      this.wireframeLinecap = source.wireframeLinecap;
+      this.wireframeLinejoin = source.wireframeLinejoin;
+      this.flatShading = source.flatShading;
+      this.fog = source.fog;
       return this;
     }
   };
@@ -31671,6 +31871,164 @@ void main() {
   b(glass, navy, 0, 3.45, 0.06, W, 1.32, 0.1);
   ticketSign(glass, 0, 3.12, 0.16, 1.1);
   for (let i of [-1, 1]) b(glass, metal, i * 0.18, 1.23, 0.12, 0.05, 0.61, 0.06);
+  function printStock(file) {
+    const map = new TextureLoader().load(file, () => {
+      redraw = true;
+    });
+    map.colorSpace = SRGBColorSpace;
+    map.anisotropy = 4;
+    return new MeshStandardMaterial({ map, roughness: 0.48 });
+  }
+  var cartons = printStock("candy.png");
+  var labelsPET = printStock("drinks.png");
+  function panel(geo, i) {
+    const uv = geo.attributes.uv;
+    for (let j = 0; j < uv.count; j++) uv.setXY(j, (i % 2 + 0.012 + 0.976 * uv.getX(j)) / 2, 1 - (Math.floor(i / 2) + 0.976 - 0.95 * uv.getY(j)) / 4);
+    return geo;
+  }
+  var inks = [15707397, 11670566, 16763173, 21813, 14635797, 14413314, 5248367, 11801894];
+  var boxes = inks.map((col, i) => panel(new PlaneGeometry(1, 1), i));
+  function carton(p, i, x, h, z, width, height, depth, tilt2) {
+    const q = group(p, x, h, z);
+    q.rotation.y = tilt2;
+    q.rotation.x = -0.075;
+    b(q, inks[i], 0, 0, 0, width, height, depth);
+    mesh(q, boxes[i], cartons, 0, 0, depth / 2 + 6e-4).scale.set(width * 0.997, height * 0.989, 1);
+    mesh(q, boxes[i], cartons, 0, height / 2 + 5e-4, 0).rotateX(-pi / 2).scale.set(width * 0.98, depth * 0.95, 1);
+  }
+  function priceTag(price, title) {
+    let m = paint((a, W2, H) => {
+      a.fillStyle = "#f8f5e5";
+      a.fillRect(0, 0, W2, H);
+      a.fillStyle = "#fbd332";
+      a.fillRect(W2 * 0.57, 0, W2 * 0.43, H);
+      a.fillStyle = "#0a1840";
+      a.font = "bold 31px Arial";
+      a.fillText(title, 9, 36, 275);
+      for (let i = 0; i < 65; i++) a.fillRect(9 + 4 * i, 47, 1 + i * 7 % 3, 28);
+      a.font = "900 68px Arial";
+      a.fillText(price, 305, 68, 192);
+    }, 512, 88);
+    m.transparent = false;
+    return m;
+  }
+  function snackRack(root) {
+    const names = ["MILK DUDS", "SKITTLES", "PEANUT M&M\u2019S", "JUNIOR MINTS", "REESE\u2019S PIECES", "SOUR PATCH KIDS", "RAISINETS", "TWIZZLERS"];
+    const tags = names.map((n) => priceTag("$1.29", n));
+    const dark = 1647416, chrome = 10136505;
+    b(root, dark, 0, 0.101, 0, 3.76, 0.19, 0.89);
+    b(root, 1123399, 0, 0.81, 0, 3.7, 1.36, 0.105);
+    for (let x of [-1.86, 0, 1.86]) {
+      b(root, navy, x, 0.8, 0, 0.049, 1.57, 0.906);
+      for (let z of [-0.46, 0.46]) b(root, chrome, x, 0.81, z, 0.033, 1.56, 0.028);
+    }
+    for (let side of [0, 1]) {
+      const p = group(root);
+      p.rotation.y = pi * side;
+      for (let j = 0; j < 7; j++) {
+        let base = 0.191 + j * 0.201;
+        b(p, dark, 0, base, 0.259, 3.71, 0.022, 0.408);
+        b(p, 1194876, 0, base - 0.012, 0.464, 3.71, 0.041, 0.012);
+        b(p, chrome, 0, base + 0.039, 0.466, 3.7, 5e-3, 5e-3);
+        for (let i = 0; i < 16; i++) {
+          let x = (i - 7.5) * 0.229, id = (Math.floor(i / 4) + [0, 4, 2, 6, 1, 5, 3][j] + side * 2) % 8;
+          let w2 = 0.199 + id % 3 * 9e-3, h = w2 * (0.506 + 0.013 * (id % 4));
+          let seed2 = (i * 89 + j * 37 + side * 17) % 29;
+          for (let n = 0; n < 3; n++) {
+            if (n === 0 && seed2 < 3 || n === 1 && seed2 === 0) continue;
+            carton(p, id, x, base + 0.017 + h / 2, 0.405 - 0.083 * n - 11e-4 * seed2, w2, h, 0.056, (seed2 % 9 - 4) * 0.02);
+          }
+          if (i % 4 === 1) face(p, tags[id], x + 0.112, base - 0.012, 0.473, 0.222, 0.038);
+          if (i % 2 === 0) b(p, chrome, x - 0.112, base + 0.019, 0.464, 4e-3, 0.053, 5e-3);
+        }
+      }
+      b(p, navy, 0, 1.592, 0.14, 3.74, 0.242, 0.068);
+      label(p, "MOVIE CANDY", 0, 1.6, 0.177, 2.01, 0.213);
+      for (let x of [-1.45, 1.45]) label(p, "$1.29", x, 1.6, 0.178, 0.56, 0.167, "#fff", "#b61a23");
+    }
+    batch(root);
+  }
+  var drinks = ["COCA-COLA", "PEPSI", "SPRITE", "DR PEPPER", "MOUNTAIN DEW", "FANTA", "AQUAFINA", "DIET COKE"];
+  var liquids = [3282449, 2364176, 33091, 4002066, 6990614, 14703621, 8631247, 2758162];
+  var caps = [13765656, 1326472, 164443, 8590383, 3314213, 1396126, 2115482, 11909571];
+  function profile(points2, steps = 18) {
+    return new LatheGeometry(points2.map(([r2, y2]) => new Vector2(r2, y2)), steps);
+  }
+  var pet = profile([[0, 4e-3], [0.029, 2e-3], [0.037, 0.01], [0.038, 0.026], [0.033, 0.044], [0.032, 0.054], [0.038, 0.078], [0.038, 0.152], [0.036, 0.165], [0.032, 0.176], [0.018, 0.194], [0.015, 0.204], [0.015, 0.216]]);
+  var straightPET = profile([[0, 2e-3], [0.031, 2e-3], [0.037, 8e-3], [0.038, 0.019], [0.036, 0.031], [0.038, 0.045], [0.037, 0.148], [0.038, 0.166], [0.036, 0.179], [0.026, 0.192], [0.015, 0.2], [0.015, 0.216]]);
+  var waterPET = profile([[0, 2e-3], [0.032, 2e-3], [0.038, 0.012], [0.038, 0.023], [0.035, 0.029], [0.038, 0.035], [0.035, 0.041], [0.038, 0.047], [0.035, 0.053], [0.038, 0.059], [0.038, 0.152], [0.035, 0.158], [0.038, 0.164], [0.035, 0.17], [0.038, 0.176], [0.032, 0.188], [0.015, 0.204], [0.015, 0.216]]);
+  var capGeo = new CylinderGeometry(0.016, 0.016, 0.018, 16);
+  var ringGeo = new CylinderGeometry(0.018, 0.018, 3e-3, 16);
+  var glossy = liquids.map((color) => new MeshPhongMaterial({ color, shininess: 55, specular: 9936299 }));
+  var wraps = drinks.map((_, i) => panel(new CylinderGeometry(0.0387, 0.0387, 0.079, 18, 1, true, -1.74, 3.48), i));
+  var contact = paint((a, W2, H) => {
+    const g = a.createRadialGradient(W2 / 2, H / 2, 5, W2 / 2, H / 2, W2 * 0.49);
+    g.addColorStop(0, "#05091dde");
+    g.addColorStop(0.62, "#03081291");
+    g.addColorStop(1, "#00000000");
+    a.fillStyle = g;
+    a.fillRect(0, 0, W2, H);
+  }, 64, 64);
+  contact.depthWrite = false;
+  var bottleTags = drinks.map((n) => priceTag("$1.19", n));
+  function coolerStock(cooler, i) {
+    const frame2 = 1581354, silver = 8885403;
+    b(cooler, frame2, 0, 1.13, -0.13, 1.13, 2.26, 0.54, 0.022);
+    b(cooler, 529702, 0, 1.04, 0.144, 1.055, 1.76, 0.012);
+    for (let x of [-0.542, 0.542]) {
+      b(cooler, frame2, x, 1.05, 0.34, 0.057, 1.77, 0.49);
+      b(cooler, lights, x * 0.92, 1.05, 0.494, 0.017, 1.69, 0.029);
+    }
+    b(cooler, frame2, 0, 2.084, 0.34, 1.13, 0.377, 0.51, 0.016);
+    const hero = [0, 1, 2][i];
+    b(cooler, [12719395, 1126025, 292677][i], 0, 2.087, 0.599, 1.045, 0.293, 9e-3);
+    const badge = panel(new PlaneGeometry(0.726, 0.292), hero), uv = badge.attributes.uv;
+    for (let j = 0; j < uv.count; j++) uv.setX(j, (hero % 2 + 0.49) / 2 + (uv.getX(j) - (hero % 2 + 0.49) / 2) * 0.59);
+    mesh(cooler, badge, labelsPET, 0, 2.087, 0.606);
+    for (let x of [-0.43, 0.43]) for (let h of [2.04, 2.08, 2.12]) b(cooler, w, x, h, 0.611, 0.12, 7e-3, 5e-3);
+    b(cooler, frame2, 0, 0.094, 0.3, 1.13, 0.188, 0.61);
+    for (let j = 0; j < 6; j++) b(cooler, 527638, 0, 0.04 + 0.021 * j, 0.609, 0.92, 0.012, 5e-3);
+    for (let row = 0; row < 6; row++) {
+      let base = 0.209 + row * 0.279;
+      b(cooler, silver, 0, base, 0.355, 1.02, 0.013, 0.393);
+      b(cooler, 2307661, 0, base - 5e-3, 0.554, 1.025, 0.032, 0.014);
+      for (let col = 0; col < 10; col++) {
+        let id = [[7, 0, 3, 0, 7, 0], [6, 1, 4, 1, 3, 1], [6, 5, 2, 4, 5, 2]][i][row];
+        if (col > 4 && row % 2 === 0) id = [3, 4, 5][i];
+        let x = (col - 4.5) * 0.097;
+        if (col === 2 || col === 7) face(cooler, bottleTags[id], x, base - 4e-3, 0.565, 0.16, 0.028);
+        for (let n = 0; n < 2; n++) {
+          let seed2 = (col * 19 + row * 7 + i * 11) % 31;
+          if (!n && seed2 < 3) continue;
+          const bottle = group(cooler, x, base + 7e-3, 0.483 - n * 0.111 - 5e-4 * seed2);
+          face(bottle, contact, 0, 9e-4, 0, 0.097, 0.097).rotation.x = -pi / 2;
+          bottle.rotation.y = (seed2 % 11 - 5) * 0.056;
+          bottle.scale.y = [1.03, 0.97, 1.025, 0.99, 1.01, 0.96, 1.05, 1.03][id];
+          mesh(bottle, id === 6 ? waterPET : [1, 3, 4].includes(id) ? straightPET : pet, glossy[id]);
+          mesh(bottle, wraps[id], labelsPET, 0, 0.115, 0);
+          mesh(bottle, capGeo, caps[id], 0, 0.219, 0);
+          mesh(bottle, ringGeo, 13031643, 0, 0.206, 0);
+        }
+      }
+    }
+    for (let x of [-0.527, 0.527]) b(cooler, silver, x, 1.037, 0.594, 0.023, 1.71, 0.043);
+    for (let y2 of [0.695, 1.334]) b(cooler, k, -0.474, y2, 0.646, 0.036, 0.04, 0.1);
+    b(cooler, frame2, -0.474, 1.015, 0.696, 0.038, 0.682, 0.052, 0.01);
+    batch(cooler);
+    let pane = paint((a, W2, H) => {
+      a.fillStyle = "rgba(167,215,255,.055)";
+      a.fillRect(0, 0, W2, H);
+      a.transform(1, -0.32, 0.04, 1, 0, 0);
+      for (let j = 0; j < 4; j++) {
+        a.fillStyle = "rgba(238,249,255,.13)";
+        a.fillRect(86, 112 + j * 270, 303, 14);
+        a.fillStyle = "rgba(255,255,255,.065)";
+        a.fillRect(86, 127 + j * 270, 302, 28);
+      }
+    }, 512, 1024);
+    pane.depthWrite = false;
+    face(cooler, pane, 0, 1.04, 0.616, 1.029, 1.696);
+  }
   var desk = group(s, 4.9, 0, 8.74);
   desk.rotation.y = -pi / 2;
   b(desk, black, 0, 0.07, 0, 1.36, 0.14, 0.62);
@@ -31686,7 +32044,7 @@ void main() {
   for (let j = 0; j < 5; j++) {
     let h = 0.237 + 0.14 * j;
     b(desk, metal, 0.395, h - 0.044, 0.412, 0.53, 0.014, 0.082);
-    for (let i = 0; i < 3; i++) sign(desk, ["TWIX", "M&M\u2019s", "Reese\u2019s", "Snickers", "KitKat"][(i + j) % 5], 0.222 + 0.173 * i, h, 0.427, 0.153, 0.061, "white", ["#be1722", "#e69a0c", "#431a15", "#14458c"][(j * 3 + i) % 4]);
+    for (let i = 0; i < 3; i++) carton(desk, (i + 3 * j) % 8, 0.222 + 0.173 * i, h, 0.438, 0.158, 0.083, 0.04, 0);
   }
   var beige = 13681836;
   var pc = group(desk, -0.345, 1.025, -0.033);
@@ -31959,44 +32317,14 @@ void main() {
   }
   var treats = group(s, -5.68, 0, 7.42);
   block(-5.68, 7.42, 3.82, 0.95, treats);
-  var wrapper = [];
-  var candy = ["SOUR BITES", "TWISTS", "POPCORN", "GUMMIES", "CHOCOLATE", "MILK DUDS"];
-  var hues = ["#60a614", "#ca233a", "#ffbd19", "#ea5822", "#512321", "#e4a61f"];
-  b(treats, k, 0, 0.73, 0, 3.78, 1.46, 0.24);
-  for (let rot2 of [0, pi]) {
-    let p = group(treats);
-    p.rotation.y = rot2;
-    for (let j = 0; j < 5; j++) {
-      b(p, navy, 0, 0.16 + j * 0.248, 0.27, 3.79, 0.05, 0.39);
-      b(p, y, 0, 0.16 + j * 0.248, 0.47, 3.79, 0.027, 0.012);
-      for (let i = 0; i < 16; i++) {
-        let id = (Math.floor(i / 4) + j) % 6, xx = (i - 7.5) * 0.235, h = 0.281 + j * 0.248;
-        b(p, parseInt(hues[id].slice(1), 16), xx, h, 0.333, 0.216, 0.18, 0.174);
-        if (!wrapper[id]) wrapper[id] = sign(p, candy[id], xx, h, 0.424, 0.2, 0.071, id === 2 ? "#b92419" : "#fff").material;
-        else face(p, wrapper[id], xx, h, 0.424, 0.2, 0.071);
-      }
-    }
-    label(p, "3 FOR $3", 0, 1.438, 0.156, 1.84, 0.301, "#fff", "#cc1f24");
-  }
-  batch(treats);
+  snackRack(treats);
   shadow(store, -5.68, 7.42, 5.2, 2.43);
   for (let i = 0; i < 3; i++) {
-    let cooler = group(s, -9.92, 0, 10.94 + i * 1.14);
+    const cooler = group(s, -9.92, 0, 10.94 + i * 1.14);
     cooler.rotation.y = pi / 2;
-    block(-9.92, cooler.position.z, 1, 1.14, cooler);
-    b(cooler, k, 0, 1.13, 0, 1.135, 2.26, 0.82, 0.026);
-    label(cooler, ["ICE COLD", "DRINKS", "LEMONADE"][i], 0, 2.04, 0.421, 1.045, 0.331, "#fff", ["#b51922", "#13458a", "#188449"][i]);
-    for (let j = 0; j < 6; j++) {
-      b(cooler, metal, 0, 0.22 + j * 0.267, 0.47, 1.05, 0.027, 0.22);
-      for (let n = 0; n < 6; n++) {
-        let x = (n - 2.5) * 0.161, h = 0.337 + j * 0.267;
-        mesh(cooler, new CylinderGeometry(0.056, 0.068, 0.2, 10), [3283225, 1667114, 15636760][(i + j) % 3], x, h, 0.481);
-        mesh(cooler, new CylinderGeometry(0.067, 0.067, 0.095, 10), [14231082, 1666532, 9030962][(i + j) % 3], x, h, 0.481);
-        b(cooler, w, x, h + 0.106, 0.481, 0.066, 0.025, 0.067);
-      }
-    }
-    for (let u of [-1, 1]) b(cooler, lights, 0.51 * u, 1.014, 0.576, 0.024, 1.65, 0.021);
-    batch(cooler);
+    block(-9.83, cooler.position.z, 1.21, 1.14, cooler);
+    coolerStock(cooler, i);
+    shadow(store, -9.57, cooler.position.z, 1.96, 1.69);
   }
   for (let [x, z, idx] of [[-2.83, 4.19, 5], [2.83, 4.19, 9], [-3.3, -6.51, 21], [3.3, -6.51, 4]]) {
     let p = group(store, x, 2.58, z);
@@ -32087,7 +32415,7 @@ void main() {
     for (let t of slots) if (t.out) t.show(true);
     $("tag").hidden = true;
     keys = {};
-    say("Walk forward to Staff Picks", 4);
+    say("", 0);
   }
   function say(str, d = 2.6) {
     notes = str;
@@ -32169,7 +32497,7 @@ void main() {
         } else world[m.name] = V(0, 1, 0).applyQuaternion(q0[m.name]);
       }
     });
-    for (let [x, z, yaw0, size, tint] of [[5.88, 8.68, -pi / 2, 0.99, 3373518], [-5.98, -4.65, -pi / 2, 0.94, 9584951], [5.98, -4.65, -pi / 2, 1.02, 5593675], [-6.2, 8.67, pi, 0.96, 7161183]]) {
+    for (let [x, z, yaw0, size, tint] of [[5.88, 8.68, -pi / 2, 0.99, 3373518], [-5.98, -4.65, -pi / 2, 0.94, 9584951], [5.98, -4.65, -pi / 2, 1.02, 5593675], [-8.94, 5.67, -pi / 2, 0.96, 7161183]]) {
       let person = clone(actor);
       s.add(person);
       person.position.set(x, 0, z);
@@ -32185,6 +32513,7 @@ void main() {
     }
     artworkReady.then(() => {
       reset();
+      applyViewLink();
       clock.start();
       requestAnimationFrame(frame);
     }).catch((err) => {
@@ -32193,7 +32522,34 @@ void main() {
   }, (e) => {
     $("msg").textContent = "Model failed to load. " + e.message;
   })).catch((err) => $("msg").textContent = String(err));
+  var fixtureViews = {
+    candy: { name: "Candy", x: -5.68, z: 7.9, rot: 0, extent: 1.31, h: 1.01 },
+    reverse: { name: "Candy", x: -5.68, z: 6.94, rot: pi, extent: 1.31, h: 1.01 },
+    drinks: { name: "Drinks", x: -9.3, z: 12.08, rot: pi / 2, extent: 1.14, h: 1.23 }
+  };
+  function nearbyFixture() {
+    if (held || busy) return null;
+    for (let f of Object.values(fixtureViews)) {
+      let dx = pos.x - f.x, dz = pos.z - f.z, d = dx * sin(f.rot) + dz * cos(f.rot), u = dx * cos(f.rot) - dz * sin(f.rot);
+      if (d > 0.25 && d < 1.65 && abs(u) < f.extent + 0.58) return { ...f, u: clamp2(u, -f.extent, f.extent), fixture: true };
+    }
+    return null;
+  }
+  function applyViewLink() {
+    const f = fixtureViews[location.hash.slice(1)];
+    if (!f || busy || held || inspecting) return;
+    document.body.classList.add("walking");
+    leaveRack();
+    yaw = f.rot;
+    heading = yaw + pi;
+    pos.set(f.x + sin(yaw) * 1.33, 0, f.z + cos(yaw) * 1.33);
+    focus = { ...f, fixture: true, u: 0 };
+    engage();
+  }
+  addEventListener("hashchange", applyViewLink);
   function candidate() {
+    let nearby = nearbyFixture();
+    if (nearby) return focus?.fixture && focus.rot === nearby.rot && abs(focus.u - nearby.u) < 0.03 ? focus : nearby;
     let best = 1.32, choice = null;
     for (let t of slots) {
       if (abs(t.p.x - pos.x) > 1.6 || abs(t.p.z - pos.z) > 1.6) continue;
@@ -32248,6 +32604,12 @@ void main() {
     let dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowDown: [0, -1], ArrowUp: [0, 1] }[code];
     if (!dir) return;
     let t = focus;
+    if (t.fixture) {
+      t.u = clamp2(t.u + dir[0] * 0.39, -t.extent, t.extent);
+      t.h = clamp2(t.h + dir[1] * 0.25, 0.43, t.name === "Candy" ? 1.36 : 1.88);
+      redraw = true;
+      return;
+    }
     for (let i = 1; i <= 48; i++) {
       let next = slots.find((a) => a.root === t.root && a.side === t.side && a.row === t.row + dir[1] * i && a.col === t.col + dir[0] * i);
       if (!next) break;
@@ -32265,6 +32627,10 @@ void main() {
     }
     if (!browsing) {
       engage();
+      return;
+    }
+    if (focus.fixture) {
+      leaveRack();
       return;
     }
     walkingRack = true;
@@ -32349,6 +32715,7 @@ void main() {
       }
     }
     let d = old.distanceTo(pos);
+    if (d > 1e-3) document.body.classList.add("walking");
     phase = (phase + d * 2 * pi / 1.18) % (2 * pi);
     walk = lerp2(walk, min(1, d / max(dt, 1e-3) / 1.42), min(1, dt * 11));
     player.rotation.y = heading;
@@ -32359,6 +32726,14 @@ void main() {
     player.visible = !browsing;
     floorShadow.visible = !browsing;
     if (browsing) {
+      if (focus.fixture) {
+        let f2 = focus, n2 = rotate(f2.rot), aim2 = V(f2.x, f2.h, f2.z).addScaledVector(rotate(f2.rot + pi / 2), f2.u);
+        c.position.copy(aim2).addScaledVector(n2, c.aspect < 1 ? 0.85 : 1.04);
+        c.position.y += 0.08;
+        c.lookAt(aim2);
+        for (let a of bounds) a.obj.visible = !a.obj.userData.title;
+        return;
+      }
       let f = focus, n = f.normal, aim = f.p.clone();
       aim.y = clamp2(aim.y, 0.49, 1.59);
       let tangent = V(n.z, 0, -n.x);
@@ -32369,7 +32744,7 @@ void main() {
       return;
     }
     let side = busy ? 1 : 0;
-    lean = lerp2(lean, focus || held ? 1 : 0, min(1, dt * 5));
+    lean = lerp2(lean, focus && !focus.fixture || held ? 1 : 0, min(1, dt * 5));
     peek = lerp2(peek, side, min(1, dt * (side ? 5 : 2.4)));
     let angle = yaw + delta(yaw, heading + pi + 1.26) * peek;
     let target = pos.clone().addScaledVector(rotate(yaw + pi / 2), lean * (1 - peek) * (c.aspect < 0.9 ? 0.24 : 0.43)).add(V(0, lerp2(1.06 + 0.17 * lean, 1.21, peek), 0)).addScaledVector(rotate(heading), peek * 0.25);
@@ -32396,6 +32771,16 @@ void main() {
   function ui() {
     if (inspecting) return;
     if (!busy && !held && !browsing) focus = candidate();
+    const fixture = focus?.fixture && !held && !busy;
+    if (fixture) {
+      mark.visible = false;
+      $("tag").hidden = true;
+      $("act").hidden = browsing;
+      $("act").textContent = "E   " + focus.name;
+      $("msg").textContent = "";
+      last = null;
+      return;
+    }
     mark.visible = !!focus && !busy && !held && browsing;
     if (mark.visible) {
       mark.position.copy(focus.p).addScaledVector(focus.normal, -6e-3);
@@ -32418,11 +32803,12 @@ void main() {
       last = item;
       mode = kind;
     }
-    $("msg").textContent = busy ? "" : flash > time && (!item || heldBag.length) ? notes : !item ? "Approach a shelf" : "";
+    $("msg").textContent = busy ? "" : flash > time && (!item || heldBag.length) ? notes : "";
   }
   $("act").onclick = () => held ? bag() : action();
   $("back").onclick = action;
   $("bag").onclick = bag;
+  $("controls").onclick = () => document.body.classList.toggle("showKeys");
   $("reset").onclick = () => {
     yaw = heading - pi;
     pitch = 0.22;
@@ -32442,6 +32828,10 @@ void main() {
       return;
     }
     if (e.repeat && e.key.startsWith("Arrow") && !keys[e.code]) return;
+    if (e.code === "KeyH" && !e.repeat) {
+      document.body.classList.toggle("showKeys");
+      return;
+    }
     if (e.code === "KeyI" && !e.repeat) {
       inspectCase();
       return;
@@ -32472,7 +32862,7 @@ void main() {
     pitch = clamp2(pitch + dy * 4e-3, -0.08, 1.05);
   };
   r.domElement.onpointerup = (e) => {
-    if (drag && drag.d < 7 && !held && !busy && focus) {
+    if (drag && drag.d < 7 && !held && !busy && focus && !focus.fixture) {
       let ray = new Raycaster();
       ray.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, c);
       let best = 0.22, choice = null;
