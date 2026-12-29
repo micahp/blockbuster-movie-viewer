@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Friday Night • Bend, Oregon</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}body{margin:0;overflow:hidden;background:#0b132b;color:white;font:14px Arial,sans-serif}canvas{display:block}header,footer,#act,#tag,#stick,#reset{position:fixed;z-index:2}header{left:3%;top:4%;filter:drop-shadow(0 2px 6px #00123a99);pointer-events:none}small{font:bold 10px Arial;letter-spacing:2px}strong{display:block;font:italic 1000 30px Arial;letter-spacing:-1.3px;color:#ffd139}footer{bottom:3%;left:50%;transform:translateX(-50%);display:flex;gap:17px;align-items:center;border-radius:30px;padding:11px 18px;background:#07132bcc;white-space:nowrap;font-size:12px;pointer-events:none}kbd{font:bold 12px Arial;color:#ffcf39;margin-right:5px}button{font:bold 14px Arial;border:0;cursor:pointer;border-radius:24px;padding:13px 17px;background:#101e3be6;color:white}button:hover{filter:brightness(1.18)}#reset{top:4%;right:3%;font-size:12px}#act{bottom:13%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#ffc823;color:#111f3b;box-shadow:0 5px 22px #080f2e55}#tag{right:3%;top:14%;width:198px;border-radius:12px;background:#0b1736e8;border-top:4px solid #ffcb27;padding:14px;box-shadow:0 10px 35px #00153344}#tag img{width:100%;display:block;margin:10px auto;border-radius:4px}#tag b{font-size:18px;display:block;margin:5px 0}#tag small{color:#ffdf6f}#tag p{font:13px/1.4 Arial;margin:7px 0}#tag button{padding:7px 10px;background:#fff2;font-size:12px;margin:4px 3px 0 0}#stick{display:none;left:25px;bottom:28px;width:112px;height:112px;border-radius:100%;border:2px solid #fff9;background:#111b3844}#dot{position:absolute;left:31px;top:31px;width:46px;height:46px;border-radius:100%;background:#fffc}#msg{position:fixed;bottom:14%;width:100%;text-align:center;font-weight:bold;text-shadow:0 1px 4px black,0 1px 8px black;pointer-events:none}#help{display:none}
+@media (pointer:coarse),(max-width:760px){footer{display:none}#stick{display:block}#act{left:auto;right:4%;bottom:8%;transform:none;max-width:53%;white-space:normal}#msg{bottom:3%;font-size:12px}strong{font-size:20px}small{font-size:9px}#tag{top:13%;width:132px;padding:9px}#tag img{max-height:18vh;object-fit:contain;margin:5px 0}#tag p{display:none}#tag b{font-size:14px}#tag button{font-size:11px}#reset{padding:10px}#help{display:block;font-size:11px}}
+</style>
+<header><small>BEND, OREGON &nbsp; / &nbsp; 211 NE REVERE AVE</small><strong>Friday Night</strong><div id="help">Left stick to walk · Drag to look</div></header>
+<button id="reset">Reset view</button>
+<div id="tag" hidden><small id="state"></small><img id="art"><b id="name"></b><span id="year"></span><p id="desc"></p><button id="browse">Next title ›</button><div id="opts"><button id="look">Inspect · I</button><button id="bag">Bag it</button><button id="back">Return</button></div></div>
+<div id="msg">Loading store…</div><button hidden id="act"></button><div id="stick"><div id="dot"></div></div>
+<footer><span><kbd>W A S D</kbd> Move</span><span><kbd>Drag</kbd> Look</span><span><kbd>E</kbd> Browse</span><span><kbd>Esc</kbd> Leave rack</span><span><kbd>B</kbd> Bag</span><span><kbd>I</kbd> Inspect</span></footer>
+<style>
+#inspect{position:fixed;inset:0;z-index:10;background:radial-gradient(ellipse at 49% 40%,#254b76,#071630 73%);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:9px;padding:18px 4vw 16px}
+#inspect[hidden]{display:none}
+#inspect .row,#tools,#zoom,#panes{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}
+#inspect .row{justify-content:space-between}
+#inspect small{color:#ffcb21;letter-spacing:1.6px}
+#inspect h2{margin:3px 0 0;font:italic 900 clamp(17px,3vw,29px) Arial}
+#inspect button{padding:10px 15px;background:#ffffff17;color:white;font-size:13px}
+#inspect button.active,#inspect #done{background:#ffcb25;color:#101c39}
+#inspect button:hover{background:#ffffff38}
+#stage{position:relative;min-height:0;overflow:hidden;cursor:grab}
+#stage:active{cursor:grabbing}
+#stage canvas{position:absolute;inset:0}
+#summary{z-index:2;position:absolute;right:0;top:5%;width:260px;padding:18px;background:#08142af7;border-radius:15px;font-size:16px;line-height:1.45}
+#summary a{color:#ffdd69;font-size:12px}
+#hint{text-align:center;color:#bbcce4;font-size:12px;margin:9px 0 0}
+#inspect #zoom button{font-size:16px;padding:7px 13px}
+#zoom{margin:0 10px}#inspect #meter{font: bold 12px Arial}
+#tag #look{background:#ffcf31;color:#122043}
+@media(max-width:700px),(max-height:530px){#inspect{padding:10px;gap:3px}#inspect button{font-size:11px;padding:9px 11px}#inspect h2{max-width:66vw}#hint{font-size:11px}#zoom{margin:0}#inspect #zoom button{padding:5px 10px}#summary{top:0;max-height:100%;overflow:auto;touch-action:pan-y}#summary *{touch-action:pan-y}#inspect .row{flex-wrap:nowrap}}
+</style>
+<div id="inspect" hidden role="dialog" aria-label="DVD case">
+<div class="row"><div><small id="overline"></small><h2 id="movie"></h2></div><button id="done">Keep holding ×</button></div>
+<div id="stage"><div id="summary" hidden><small>STAFF SUMMARY</small><p id="story"></p><small>ARTWORK SOURCES</small><br><a id="srcF" target="_blank" rel="noopener">Front</a> · <a id="srcB" target="_blank" rel="noopener">Back</a></div></div>
+<div><div id="tools"><div id="panes"><button id="frontBtn">Front</button><button id="spineBtn">Spine</button><button id="rearBtn">Back</button></div><div id="zoom"><button id="minus">−</button><button id="meter">100%</button><button id="plus">+</button></div><button id="read">Summary</button></div><div id="hint"></div></div></div>
+<style>
+.rack footer,.rack #reset,.rack #stick,.rack #help{display:none}
+#rackPad{position:fixed;z-index:4;bottom:3%;left:50%;transform:translateX(-50%);padding:6px;background:#071936ed;border-radius:30px;white-space:nowrap}
+#rackPad button{padding:8px 13px;color:#ffcf26;font-size:17px}#rackPad button:last-child{font-size:14px;color:white}
+@media(max-width:760px),(max-height:620px){.rack #act{bottom:15%}.rack #tag{top:10%;right:2%;width:118px;padding:7px}.rack #tag img,.rack #tag p{display:none}#rackPad button{padding:7px 10px}.rack header{top:2%}.rack header small{display:none}}
+</style>
+<nav hidden id="rackPad"><button data-key="ArrowLeft">←</button><button data-key="ArrowRight">→</button><button data-key="ArrowUp">↑</button><button data-key="ArrowDown">↓</button><button data-key="exit">Esc · Leave rack</button></nav>
+<script src="game.js"></script>
