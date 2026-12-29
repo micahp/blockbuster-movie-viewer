@@ -1,5 +1,5 @@
 (() => {
-  // node_modules/three/build/three.core.js
+  // ../../../scratch/b4ef2a563a29/node_modules/three/build/three.core.js
   var REVISION = "180";
   var CullFaceNone = 0;
   var CullFaceBack = 1;
@@ -886,9 +886,9 @@
      */
     applyMatrix3(m) {
       const x = this.x, y2 = this.y;
-      const e2 = m.elements;
-      this.x = e2[0] * x + e2[3] * y2 + e2[6];
-      this.y = e2[1] * x + e2[4] * y2 + e2[7];
+      const e = m.elements;
+      this.x = e[0] * x + e[3] * y2 + e[6];
+      this.y = e[1] * x + e[4] * y2 + e[7];
       return this;
     }
     /**
@@ -1240,12 +1240,12 @@
      * @param {number} [z=0] - The z value of this quaternion.
      * @param {number} [w=1] - The w value of this quaternion.
      */
-    constructor(x = 0, y2 = 0, z = 0, w = 1) {
+    constructor(x = 0, y2 = 0, z = 0, w2 = 1) {
       this.isQuaternion = true;
       this._x = x;
       this._y = y2;
       this._z = z;
-      this._w = w;
+      this._w = w2;
     }
     /**
      * Interpolates between two quaternions via SLERP. This implementation assumes the
@@ -1392,11 +1392,11 @@
      * @param {number} w - The w value of this quaternion.
      * @return {Quaternion} A reference to this quaternion.
      */
-    set(x, y2, z, w) {
+    set(x, y2, z, w2) {
       this._x = x;
       this._y = y2;
       this._z = z;
-      this._w = w;
+      this._w = w2;
       this._onChangeCallback();
       return this;
     }
@@ -1719,8 +1719,8 @@
     slerp(qb, t) {
       if (t === 0) return this;
       if (t === 1) return this.copy(qb);
-      const x = this._x, y2 = this._y, z = this._z, w = this._w;
-      let cosHalfTheta = w * qb._w + x * qb._x + y2 * qb._y + z * qb._z;
+      const x = this._x, y2 = this._y, z = this._z, w2 = this._w;
+      let cosHalfTheta = w2 * qb._w + x * qb._x + y2 * qb._y + z * qb._z;
       if (cosHalfTheta < 0) {
         this._w = -qb._w;
         this._x = -qb._x;
@@ -1731,7 +1731,7 @@
         this.copy(qb);
       }
       if (cosHalfTheta >= 1) {
-        this._w = w;
+        this._w = w2;
         this._x = x;
         this._y = y2;
         this._z = z;
@@ -1740,7 +1740,7 @@
       const sqrSinHalfTheta = 1 - cosHalfTheta * cosHalfTheta;
       if (sqrSinHalfTheta <= Number.EPSILON) {
         const s2 = 1 - t;
-        this._w = s2 * w + t * this._w;
+        this._w = s2 * w2 + t * this._w;
         this._x = s2 * x + t * this._x;
         this._y = s2 * y2 + t * this._y;
         this._z = s2 * z + t * this._z;
@@ -1750,7 +1750,7 @@
       const sinHalfTheta = Math.sqrt(sqrSinHalfTheta);
       const halfTheta = Math.atan2(sinHalfTheta, cosHalfTheta);
       const ratioA = Math.sin((1 - t) * halfTheta) / sinHalfTheta, ratioB = Math.sin(t * halfTheta) / sinHalfTheta;
-      this._w = w * ratioA + this._w * ratioB;
+      this._w = w2 * ratioA + this._w * ratioB;
       this._x = x * ratioA + this._x * ratioB;
       this._y = y2 * ratioA + this._y * ratioB;
       this._z = z * ratioA + this._z * ratioB;
@@ -2146,10 +2146,10 @@
      */
     applyMatrix3(m) {
       const x = this.x, y2 = this.y, z = this.z;
-      const e2 = m.elements;
-      this.x = e2[0] * x + e2[3] * y2 + e2[6] * z;
-      this.y = e2[1] * x + e2[4] * y2 + e2[7] * z;
-      this.z = e2[2] * x + e2[5] * y2 + e2[8] * z;
+      const e = m.elements;
+      this.x = e[0] * x + e[3] * y2 + e[6] * z;
+      this.y = e[1] * x + e[4] * y2 + e[7] * z;
+      this.z = e[2] * x + e[5] * y2 + e[8] * z;
       return this;
     }
     /**
@@ -2171,11 +2171,11 @@
      */
     applyMatrix4(m) {
       const x = this.x, y2 = this.y, z = this.z;
-      const e2 = m.elements;
-      const w = 1 / (e2[3] * x + e2[7] * y2 + e2[11] * z + e2[15]);
-      this.x = (e2[0] * x + e2[4] * y2 + e2[8] * z + e2[12]) * w;
-      this.y = (e2[1] * x + e2[5] * y2 + e2[9] * z + e2[13]) * w;
-      this.z = (e2[2] * x + e2[6] * y2 + e2[10] * z + e2[14]) * w;
+      const e = m.elements;
+      const w2 = 1 / (e[3] * x + e[7] * y2 + e[11] * z + e[15]);
+      this.x = (e[0] * x + e[4] * y2 + e[8] * z + e[12]) * w2;
+      this.y = (e[1] * x + e[5] * y2 + e[9] * z + e[13]) * w2;
+      this.z = (e[2] * x + e[6] * y2 + e[10] * z + e[14]) * w2;
       return this;
     }
     /**
@@ -2224,10 +2224,10 @@
      */
     transformDirection(m) {
       const x = this.x, y2 = this.y, z = this.z;
-      const e2 = m.elements;
-      this.x = e2[0] * x + e2[4] * y2 + e2[8] * z;
-      this.y = e2[1] * x + e2[5] * y2 + e2[9] * z;
-      this.z = e2[2] * x + e2[6] * y2 + e2[10] * z;
+      const e = m.elements;
+      this.x = e[0] * x + e[4] * y2 + e[8] * z;
+      this.y = e[1] * x + e[5] * y2 + e[9] * z;
+      this.z = e[2] * x + e[6] * y2 + e[10] * z;
       return this.normalize();
     }
     /**
@@ -2619,10 +2619,10 @@
      * @return {Vector3} A reference to this vector.
      */
     setFromMatrixPosition(m) {
-      const e2 = m.elements;
-      this.x = e2[12];
-      this.y = e2[13];
-      this.z = e2[14];
+      const e = m.elements;
+      this.x = e[12];
+      this.y = e[13];
+      this.z = e[14];
       return this;
     }
     /**
@@ -2667,10 +2667,10 @@
      * @param {Euler} e - The Euler angles to set.
      * @return {Vector3} A reference to this vector.
      */
-    setFromEuler(e2) {
-      this.x = e2._x;
-      this.y = e2._y;
-      this.z = e2._z;
+    setFromEuler(e) {
+      this.x = e._x;
+      this.y = e._y;
+      this.z = e._z;
       return this;
     }
     /**
@@ -2978,8 +2978,8 @@
      */
     determinant() {
       const te = this.elements;
-      const a = te[0], b2 = te[1], c2 = te[2], d = te[3], e2 = te[4], f = te[5], g = te[6], h = te[7], i = te[8];
-      return a * e2 * i - a * f * h - b2 * d * i + b2 * f * g + c2 * d * h - c2 * e2 * g;
+      const a = te[0], b2 = te[1], c2 = te[2], d = te[3], e = te[4], f = te[5], g = te[6], h = te[7], i = te[8];
+      return a * e * i - a * f * h - b2 * d * i + b2 * f * g + c2 * d * h - c2 * e * g;
     }
     /**
      * Inverts this matrix, using the [analytic method]{@link https://en.wikipedia.org/wiki/Invertible_matrix#Analytic_solution}.
@@ -3923,12 +3923,12 @@
      * @param {number} [z=0] - The z value of this vector.
      * @param {number} [w=1] - The w value of this vector.
      */
-    constructor(x = 0, y2 = 0, z = 0, w = 1) {
+    constructor(x = 0, y2 = 0, z = 0, w2 = 1) {
       _Vector4.prototype.isVector4 = true;
       this.x = x;
       this.y = y2;
       this.z = z;
-      this.w = w;
+      this.w = w2;
     }
     /**
      * Alias for {@link Vector4#z}.
@@ -3961,11 +3961,11 @@
      * @param {number} w - The value of the w component.
      * @return {Vector4} A reference to this vector.
      */
-    set(x, y2, z, w) {
+    set(x, y2, z, w2) {
       this.x = x;
       this.y = y2;
       this.z = z;
-      this.w = w;
+      this.w = w2;
       return this;
     }
     /**
@@ -4017,8 +4017,8 @@
      * @param {number} w - The value to set.
      * @return {Vector4} A reference to this vector.
      */
-    setW(w) {
-      this.w = w;
+    setW(w2) {
+      this.w = w2;
       return this;
     }
     /**
@@ -4217,12 +4217,12 @@
      * @return {Vector4} A reference to this vector.
      */
     applyMatrix4(m) {
-      const x = this.x, y2 = this.y, z = this.z, w = this.w;
-      const e2 = m.elements;
-      this.x = e2[0] * x + e2[4] * y2 + e2[8] * z + e2[12] * w;
-      this.y = e2[1] * x + e2[5] * y2 + e2[9] * z + e2[13] * w;
-      this.z = e2[2] * x + e2[6] * y2 + e2[10] * z + e2[14] * w;
-      this.w = e2[3] * x + e2[7] * y2 + e2[11] * z + e2[15] * w;
+      const x = this.x, y2 = this.y, z = this.z, w2 = this.w;
+      const e = m.elements;
+      this.x = e[0] * x + e[4] * y2 + e[8] * z + e[12] * w2;
+      this.y = e[1] * x + e[5] * y2 + e[9] * z + e[13] * w2;
+      this.z = e[2] * x + e[6] * y2 + e[10] * z + e[14] * w2;
+      this.w = e[3] * x + e[7] * y2 + e[11] * z + e[15] * w2;
       return this;
     }
     /**
@@ -4340,11 +4340,11 @@
      * @return {Vector4} A reference to this vector.
      */
     setFromMatrixPosition(m) {
-      const e2 = m.elements;
-      this.x = e2[12];
-      this.y = e2[13];
-      this.z = e2[14];
-      this.w = e2[15];
+      const e = m.elements;
+      this.x = e[12];
+      this.y = e[13];
+      this.z = e[14];
+      this.w = e[15];
       return this;
     }
     /**
@@ -6393,10 +6393,10 @@
       const x = euler.x, y2 = euler.y, z = euler.z;
       const a = Math.cos(x), b2 = Math.sin(x);
       const c2 = Math.cos(y2), d = Math.sin(y2);
-      const e2 = Math.cos(z), f = Math.sin(z);
+      const e = Math.cos(z), f = Math.sin(z);
       if (euler.order === "XYZ") {
-        const ae = a * e2, af = a * f, be = b2 * e2, bf = b2 * f;
-        te[0] = c2 * e2;
+        const ae = a * e, af = a * f, be = b2 * e, bf = b2 * f;
+        te[0] = c2 * e;
         te[4] = -c2 * f;
         te[8] = d;
         te[1] = af + be * d;
@@ -6406,30 +6406,30 @@
         te[6] = be + af * d;
         te[10] = a * c2;
       } else if (euler.order === "YXZ") {
-        const ce = c2 * e2, cf = c2 * f, de = d * e2, df = d * f;
+        const ce = c2 * e, cf = c2 * f, de = d * e, df = d * f;
         te[0] = ce + df * b2;
         te[4] = de * b2 - cf;
         te[8] = a * d;
         te[1] = a * f;
-        te[5] = a * e2;
+        te[5] = a * e;
         te[9] = -b2;
         te[2] = cf * b2 - de;
         te[6] = df + ce * b2;
         te[10] = a * c2;
       } else if (euler.order === "ZXY") {
-        const ce = c2 * e2, cf = c2 * f, de = d * e2, df = d * f;
+        const ce = c2 * e, cf = c2 * f, de = d * e, df = d * f;
         te[0] = ce - df * b2;
         te[4] = -a * f;
         te[8] = de + cf * b2;
         te[1] = cf + de * b2;
-        te[5] = a * e2;
+        te[5] = a * e;
         te[9] = df - ce * b2;
         te[2] = -a * d;
         te[6] = b2;
         te[10] = a * c2;
       } else if (euler.order === "ZYX") {
-        const ae = a * e2, af = a * f, be = b2 * e2, bf = b2 * f;
-        te[0] = c2 * e2;
+        const ae = a * e, af = a * f, be = b2 * e, bf = b2 * f;
+        te[0] = c2 * e;
         te[4] = be * d - af;
         te[8] = ae * d + bf;
         te[1] = c2 * f;
@@ -6440,25 +6440,25 @@
         te[10] = a * c2;
       } else if (euler.order === "YZX") {
         const ac = a * c2, ad = a * d, bc = b2 * c2, bd = b2 * d;
-        te[0] = c2 * e2;
+        te[0] = c2 * e;
         te[4] = bd - ac * f;
         te[8] = bc * f + ad;
         te[1] = f;
-        te[5] = a * e2;
-        te[9] = -b2 * e2;
-        te[2] = -d * e2;
+        te[5] = a * e;
+        te[9] = -b2 * e;
+        te[2] = -d * e;
         te[6] = ad * f + bc;
         te[10] = ac - bd * f;
       } else if (euler.order === "XZY") {
         const ac = a * c2, ad = a * d, bc = b2 * c2, bd = b2 * d;
-        te[0] = c2 * e2;
+        te[0] = c2 * e;
         te[4] = -f;
-        te[8] = d * e2;
+        te[8] = d * e;
         te[1] = ac * f + bd;
-        te[5] = a * e2;
+        te[5] = a * e;
         te[9] = ad * f - bc;
         te[2] = bc * f - ad;
-        te[6] = b2 * e2;
+        te[6] = b2 * e;
         te[10] = bd * f + ac;
       }
       te[3] = 0;
@@ -6978,11 +6978,11 @@
      */
     compose(position, quaternion, scale) {
       const te = this.elements;
-      const x = quaternion._x, y2 = quaternion._y, z = quaternion._z, w = quaternion._w;
+      const x = quaternion._x, y2 = quaternion._y, z = quaternion._z, w2 = quaternion._w;
       const x2 = x + x, y22 = y2 + y2, z2 = z + z;
       const xx = x * x2, xy = x * y22, xz = x * z2;
       const yy = y2 * y22, yz = y2 * z2, zz = z * z2;
-      const wx = w * x2, wy = w * y22, wz = w * z2;
+      const wx = w2 * x2, wy = w2 * y22, wz = w2 * z2;
       const sx = scale.x, sy = scale.y, sz = scale.z;
       te[0] = (1 - (yy + zz)) * sx;
       te[1] = (xy + wz) * sx;
@@ -8142,8 +8142,8 @@
      */
     getWorldDirection(target) {
       this.updateWorldMatrix(true, false);
-      const e2 = this.matrixWorld.elements;
-      return target.set(e2[8], e2[9], e2[10]).normalize();
+      const e = this.matrixWorld.elements;
+      return target.set(e[8], e[9], e[10]).normalize();
     }
     /**
      * Abstract method to get intersections between a casted ray and this
@@ -8810,7 +8810,7 @@
      */
     closestPointToPoint(p, target) {
       const a = this.a, b2 = this.b, c2 = this.c;
-      let v, w;
+      let v, w2;
       _vab.subVectors(b2, a);
       _vac.subVectors(c2, a);
       _vap.subVectors(p, a);
@@ -8838,19 +8838,19 @@
       }
       const vb = d5 * d2 - d1 * d6;
       if (vb <= 0 && d2 >= 0 && d6 <= 0) {
-        w = d2 / (d2 - d6);
-        return target.copy(a).addScaledVector(_vac, w);
+        w2 = d2 / (d2 - d6);
+        return target.copy(a).addScaledVector(_vac, w2);
       }
       const va = d3 * d6 - d5 * d4;
       if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
         _vbc.subVectors(c2, b2);
-        w = (d4 - d3) / (d4 - d3 + (d5 - d6));
-        return target.copy(b2).addScaledVector(_vbc, w);
+        w2 = (d4 - d3) / (d4 - d3 + (d5 - d6));
+        return target.copy(b2).addScaledVector(_vbc, w2);
       }
       const denom = 1 / (va + vb + vc);
       v = vb * denom;
-      w = vc * denom;
-      return target.copy(a).addScaledVector(_vab, v).addScaledVector(_vac, w);
+      w2 = vc * denom;
+      return target.copy(a).addScaledVector(_vab, v).addScaledVector(_vac, w2);
     }
     /**
      * Returns `true` if this triangle is equal with the given one.
@@ -9542,10 +9542,10 @@
      */
     applyMatrix3(m) {
       const r2 = this.r, g = this.g, b2 = this.b;
-      const e2 = m.elements;
-      this.r = e2[0] * r2 + e2[3] * g + e2[6] * b2;
-      this.g = e2[1] * r2 + e2[4] * g + e2[7] * b2;
-      this.b = e2[2] * r2 + e2[5] * g + e2[8] * b2;
+      const e = m.elements;
+      this.r = e[0] * r2 + e[3] * g + e[6] * b2;
+      this.g = e[1] * r2 + e[4] * g + e[7] * b2;
+      this.b = e[2] * r2 + e[5] * g + e[8] * b2;
       return this;
     }
     /**
@@ -10383,9 +10383,9 @@
      * @return {number} The w component.
      */
     getW(index) {
-      let w = this.array[index * this.itemSize + 3];
-      if (this.normalized) w = denormalize(w, this.array);
-      return w;
+      let w2 = this.array[index * this.itemSize + 3];
+      if (this.normalized) w2 = denormalize(w2, this.array);
+      return w2;
     }
     /**
      * Sets the w component of the vector at the given index.
@@ -10394,9 +10394,9 @@
      * @param {number} w - The value to set.
      * @return {BufferAttribute} A reference to this instance.
      */
-    setW(index, w) {
-      if (this.normalized) w = normalize(w, this.array);
-      this.array[index * this.itemSize + 3] = w;
+    setW(index, w2) {
+      if (this.normalized) w2 = normalize(w2, this.array);
+      this.array[index * this.itemSize + 3] = w2;
       return this;
     }
     /**
@@ -10448,18 +10448,18 @@
      * @param {number} w - The value for the w component to set.
      * @return {BufferAttribute} A reference to this instance.
      */
-    setXYZW(index, x, y2, z, w) {
+    setXYZW(index, x, y2, z, w2) {
       index *= this.itemSize;
       if (this.normalized) {
         x = normalize(x, this.array);
         y2 = normalize(y2, this.array);
         z = normalize(z, this.array);
-        w = normalize(w, this.array);
+        w2 = normalize(w2, this.array);
       }
       this.array[index + 0] = x;
       this.array[index + 1] = y2;
       this.array[index + 2] = z;
-      this.array[index + 3] = w;
+      this.array[index + 3] = w2;
       return this;
     }
     /**
@@ -11026,8 +11026,8 @@
         tmp.sub(n.multiplyScalar(n.dot(t))).normalize();
         tmp2.crossVectors(n2, t);
         const test = tmp2.dot(tan2[v]);
-        const w = test < 0 ? -1 : 1;
-        tangentAttribute.setXYZW(v, tmp.x, tmp.y, tmp.z, w);
+        const w2 = test < 0 ? -1 : 1;
+        tangentAttribute.setXYZW(v, tmp.x, tmp.y, tmp.z, w2);
       }
       for (let i = 0, il = groups.length; i < il; ++i) {
         const group2 = groups[i];
@@ -11596,7 +11596,7 @@
       this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
       this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
       this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
-      function buildPlane(u, v, w, udir, vdir, width2, height2, depth2, gridX, gridY, materialIndex) {
+      function buildPlane(u, v, w2, udir, vdir, width2, height2, depth2, gridX, gridY, materialIndex) {
         const segmentWidth = width2 / gridX;
         const segmentHeight = height2 / gridY;
         const widthHalf = width2 / 2;
@@ -11613,11 +11613,11 @@
             const x = ix2 * segmentWidth - widthHalf;
             vector[u] = x * udir;
             vector[v] = y2 * vdir;
-            vector[w] = depthHalf;
+            vector[w2] = depthHalf;
             vertices.push(vector.x, vector.y, vector.z);
             vector[u] = 0;
             vector[v] = 0;
-            vector[w] = depth2 > 0 ? 1 : -1;
+            vector[w2] = depth2 > 0 ? 1 : -1;
             normals.push(vector.x, vector.y, vector.z);
             uvs.push(ix2 / gridX);
             uvs.push(1 - iy / gridY);
@@ -13023,9 +13023,9 @@
      * @param {number} w - The value to set.
      * @return {InterleavedBufferAttribute} A reference to this instance.
      */
-    setW(index, w) {
-      if (this.normalized) w = normalize(w, this.array);
-      this.data.array[index * this.data.stride + this.offset + 3] = w;
+    setW(index, w2) {
+      if (this.normalized) w2 = normalize(w2, this.array);
+      this.data.array[index * this.data.stride + this.offset + 3] = w2;
       return this;
     }
     /**
@@ -13068,9 +13068,9 @@
      * @return {number} The w component.
      */
     getW(index) {
-      let w = this.data.array[index * this.data.stride + this.offset + 3];
-      if (this.normalized) w = denormalize(w, this.array);
-      return w;
+      let w2 = this.data.array[index * this.data.stride + this.offset + 3];
+      if (this.normalized) w2 = denormalize(w2, this.array);
+      return w2;
     }
     /**
      * Sets the x and y component of the vector at the given index.
@@ -13121,18 +13121,18 @@
      * @param {number} w - The value for the w component to set.
      * @return {InterleavedBufferAttribute} A reference to this instance.
      */
-    setXYZW(index, x, y2, z, w) {
+    setXYZW(index, x, y2, z, w2) {
       index = index * this.data.stride + this.offset;
       if (this.normalized) {
         x = normalize(x, this.array);
         y2 = normalize(y2, this.array);
         z = normalize(z, this.array);
-        w = normalize(w, this.array);
+        w2 = normalize(w2, this.array);
       }
       this.data.array[index + 0] = x;
       this.data.array[index + 1] = y2;
       this.data.array[index + 2] = z;
-      this.data.array[index + 3] = w;
+      this.data.array[index + 3] = w2;
       return this;
     }
     /**
@@ -13866,9 +13866,9 @@
      * @param {number} w - The constant value.
      * @return {Plane} A reference to this plane.
      */
-    setComponents(x, y2, z, w) {
+    setComponents(x, y2, z, w2) {
       this.normal.set(x, y2, z);
-      this.constant = w;
+      this.constant = w2;
       return this;
     }
     /**
@@ -14920,94 +14920,6 @@
      */
     static fromJSON(data) {
       return new _PlaneGeometry(data.width, data.height, data.widthSegments, data.heightSegments);
-    }
-  };
-  var SphereGeometry = class _SphereGeometry extends BufferGeometry {
-    /**
-     * Constructs a new sphere geometry.
-     *
-     * @param {number} [radius=1] - The sphere radius.
-     * @param {number} [widthSegments=32] - The number of horizontal segments. Minimum value is `3`.
-     * @param {number} [heightSegments=16] - The number of vertical segments. Minimum value is `2`.
-     * @param {number} [phiStart=0] - The horizontal starting angle in radians.
-     * @param {number} [phiLength=Math.PI*2] - The horizontal sweep angle size.
-     * @param {number} [thetaStart=0] - The vertical starting angle in radians.
-     * @param {number} [thetaLength=Math.PI] - The vertical sweep angle size.
-     */
-    constructor(radius = 1, widthSegments = 32, heightSegments = 16, phiStart = 0, phiLength = Math.PI * 2, thetaStart = 0, thetaLength = Math.PI) {
-      super();
-      this.type = "SphereGeometry";
-      this.parameters = {
-        radius,
-        widthSegments,
-        heightSegments,
-        phiStart,
-        phiLength,
-        thetaStart,
-        thetaLength
-      };
-      widthSegments = Math.max(3, Math.floor(widthSegments));
-      heightSegments = Math.max(2, Math.floor(heightSegments));
-      const thetaEnd = Math.min(thetaStart + thetaLength, Math.PI);
-      let index = 0;
-      const grid = [];
-      const vertex2 = new Vector3();
-      const normal = new Vector3();
-      const indices = [];
-      const vertices = [];
-      const normals = [];
-      const uvs = [];
-      for (let iy = 0; iy <= heightSegments; iy++) {
-        const verticesRow = [];
-        const v = iy / heightSegments;
-        let uOffset = 0;
-        if (iy === 0 && thetaStart === 0) {
-          uOffset = 0.5 / widthSegments;
-        } else if (iy === heightSegments && thetaEnd === Math.PI) {
-          uOffset = -0.5 / widthSegments;
-        }
-        for (let ix2 = 0; ix2 <= widthSegments; ix2++) {
-          const u = ix2 / widthSegments;
-          vertex2.x = -radius * Math.cos(phiStart + u * phiLength) * Math.sin(thetaStart + v * thetaLength);
-          vertex2.y = radius * Math.cos(thetaStart + v * thetaLength);
-          vertex2.z = radius * Math.sin(phiStart + u * phiLength) * Math.sin(thetaStart + v * thetaLength);
-          vertices.push(vertex2.x, vertex2.y, vertex2.z);
-          normal.copy(vertex2).normalize();
-          normals.push(normal.x, normal.y, normal.z);
-          uvs.push(u + uOffset, 1 - v);
-          verticesRow.push(index++);
-        }
-        grid.push(verticesRow);
-      }
-      for (let iy = 0; iy < heightSegments; iy++) {
-        for (let ix2 = 0; ix2 < widthSegments; ix2++) {
-          const a = grid[iy][ix2 + 1];
-          const b2 = grid[iy][ix2];
-          const c2 = grid[iy + 1][ix2];
-          const d = grid[iy + 1][ix2 + 1];
-          if (iy !== 0 || thetaStart > 0) indices.push(a, b2, d);
-          if (iy !== heightSegments - 1 || thetaEnd < Math.PI) indices.push(b2, c2, d);
-        }
-      }
-      this.setIndex(indices);
-      this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
-      this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
-      this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
-    }
-    copy(source) {
-      super.copy(source);
-      this.parameters = Object.assign({}, source.parameters);
-      return this;
-    }
-    /**
-     * Factory method for creating an instance of this class from the given
-     * JSON object.
-     *
-     * @param {Object} data - A JSON object representing the serialized geometry.
-     * @return {SphereGeometry} A new instance.
-     */
-    static fromJSON(data) {
-      return new _SphereGeometry(data.radius, data.widthSegments, data.heightSegments, data.phiStart, data.phiLength, data.thetaStart, data.thetaLength);
     }
   };
   var MeshStandardMaterial = class extends Material {
@@ -16835,8 +16747,8 @@
                     controller.enqueue(value);
                     readData();
                   }
-                }, (e2) => {
-                  controller.error(e2);
+                }, (e) => {
+                  controller.error(e);
                 });
               }
             }
@@ -17747,9 +17659,9 @@
         if (onLoad) onLoad(imageBitmap);
         scope.manager.itemEnd(url);
         return imageBitmap;
-      }).catch(function(e2) {
-        if (onError) onError(e2);
-        _errorMap.set(promise, e2);
+      }).catch(function(e) {
+        if (onError) onError(e);
+        _errorMap.set(promise, e);
         Cache.remove(`image-bitmap:${url}`);
         scope.manager.itemError(url);
         scope.manager.itemEnd(url);
@@ -18528,7 +18440,7 @@
     }
   }
 
-  // node_modules/three/build/three.module.js
+  // ../../../scratch/b4ef2a563a29/node_modules/three/build/three.module.js
   function WebGLAnimation() {
     let context = null;
     let isAnimating = false;
@@ -28634,7 +28546,37 @@ void main() {
     }
   };
 
-  // node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
+  // ../../../scratch/b4ef2a563a29/node_modules/three/examples/jsm/utils/SkeletonUtils.js
+  function clone(source) {
+    const sourceLookup = /* @__PURE__ */ new Map();
+    const cloneLookup = /* @__PURE__ */ new Map();
+    const clone2 = source.clone();
+    parallelTraverse(source, clone2, function(sourceNode, clonedNode) {
+      sourceLookup.set(clonedNode, sourceNode);
+      cloneLookup.set(sourceNode, clonedNode);
+    });
+    clone2.traverse(function(node) {
+      if (!node.isSkinnedMesh) return;
+      const clonedMesh = node;
+      const sourceMesh = sourceLookup.get(node);
+      const sourceBones = sourceMesh.skeleton.bones;
+      clonedMesh.skeleton = sourceMesh.skeleton.clone();
+      clonedMesh.bindMatrix.copy(sourceMesh.bindMatrix);
+      clonedMesh.skeleton.bones = sourceBones.map(function(bone) {
+        return cloneLookup.get(bone);
+      });
+      clonedMesh.bind(clonedMesh.skeleton, clonedMesh.bindMatrix);
+    });
+    return clone2;
+  }
+  function parallelTraverse(a, b2, callback) {
+    callback(a, b2);
+    for (let i = 0; i < a.children.length; i++) {
+      parallelTraverse(a.children[i], b2.children[i], callback);
+    }
+  }
+
+  // ../../../scratch/b4ef2a563a29/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
   function mergeGeometries(geometries, useGroups = false) {
     const isIndexed = geometries[0].index !== null;
     const attributesUsed = new Set(Object.keys(geometries[0].attributes));
@@ -28838,7 +28780,7 @@ void main() {
     }
   }
 
-  // node_modules/three/examples/jsm/loaders/GLTFLoader.js
+  // ../../../scratch/b4ef2a563a29/node_modules/three/examples/jsm/loaders/GLTFLoader.js
   var GLTFLoader = class extends Loader {
     /**
      * Constructs a new glTF loader.
@@ -28924,11 +28866,11 @@ void main() {
         resourcePath = LoaderUtils.extractUrlBase(url);
       }
       this.manager.itemStart(url);
-      const _onError = function(e2) {
+      const _onError = function(e) {
         if (onError) {
-          onError(e2);
+          onError(e);
         } else {
-          console.error(e2);
+          console.error(e);
         }
         scope.manager.itemError(url);
         scope.manager.itemEnd(url);
@@ -28944,8 +28886,8 @@ void main() {
             onLoad(gltf);
             scope.manager.itemEnd(url);
           }, _onError);
-        } catch (e2) {
-          _onError(e2);
+        } catch (e) {
+          _onError(e);
         }
       }, onProgress, _onError);
     }
@@ -30289,13 +30231,13 @@ void main() {
     _getNodeRef(cache, index, object) {
       if (cache.refs[index] <= 1) return object;
       const ref = object.clone();
-      const updateMappings = (original, clone) => {
+      const updateMappings = (original, clone2) => {
         const mappings = this.associations.get(original);
         if (mappings != null) {
-          this.associations.set(clone, mappings);
+          this.associations.set(clone2, mappings);
         }
         for (const [i, child] of original.children.entries()) {
-          updateMappings(child, clone.children[i]);
+          updateMappings(child, clone2.children[i]);
         }
       };
       updateMappings(object, ref);
@@ -31405,7 +31347,7 @@ void main() {
     });
   }
 
-  // node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js
+  // ../../../scratch/b4ef2a563a29/node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js
   var _tempNormal = new Vector3();
   function getUv(faceDirVector, normal, uvAxis, projectionAxis, radius, sideLength) {
     const totArcLength = 2 * Math.PI * radius / 4;
@@ -31526,7 +31468,7 @@ void main() {
     }
   };
 
-  // play/bend.js
+  // src/houston.js
   var sleeves = [[["0-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/2035_front.jpg"], ["0-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/2035_back.jpg"]], [["1-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/5884_front.jpg"], ["1-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/5884_back.jpg"]], [["2-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/2142_front.jpg"], ["2-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/2142_back.jpg"]], [["3-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/2806_front.jpg"], ["3-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/2806_back.jpg"]], [["4-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/11224_front.jpg"], ["4-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/11224_back.jpg"]], [["5-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/4230_front.jpg"], ["5-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/4230_back.jpg"]], [["6-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/2250_front.jpg"], ["6-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/2250_back.jpg"]], [["7-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/2160_front.jpg"], ["7-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/2160_back.jpg"]], [["8-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/10527_front.jpg"], ["8-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/10527_back.jpg"]], [["9-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/201915_front.jpg"], ["9-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/201915_back.jpg"]], [["10-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/6574_front.jpg"], ["10-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/6574_back.jpg"]], [["11-0.jpeg", "https://www.covercentury.com/covers/dvd/a/Any-Given-Sunday-1999-Dvd-Cover.jpg"], ["11-1.jpeg", "https://www.covercentury.com/covers/dvd/a/Any-Given-Sunday-1999-Dvd-Cover.jpg"]], [["12-0.jpeg", "https://www.covercentury.com/covers/dvd/t/The_Fast_And_The_Furious_%282001%29.jpg"], ["12-1.jpeg", "https://www.covercentury.com/covers/dvd/t/The_Fast_And_The_Furious_%282001%29.jpg"]], [["13-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/232918_front.jpg"], ["13-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/232918_back.jpg"]], [["14-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/15194_front.jpg"], ["14-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/15194_back.jpg"]], [["15-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/11732_overview.jpg"], ["15-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/11732_back.jpg"]], [["16-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/117651_front.jpg"], ["16-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/117651_back.jpg"]], [["17-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/1220_front.jpg"], ["17-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/1220_back.jpg"]], [["18-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/41940_front.jpg"], ["18-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/41940_back.jpg"]], [["19-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/10471_front.jpg"], ["19-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/10471_back.jpg"]], [["20-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/283185_front.jpg"], ["20-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/283185_back.jpg"]], [["21-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/10929_front.jpg"], ["21-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/10929_back.jpg"]], [["22-0.jpeg", "https://www.covercentury.com/covers/dvd/t/The-Day-After-Tomorrow-2004-Dvd-Cover.jpg"], ["22-1.jpeg", "https://www.covercentury.com/covers/dvd/t/The-Day-After-Tomorrow-2004-Dvd-Cover.jpg"]], [["23-0.jpeg", "https://images.static-bluray.com/movies/dvdcovers/1741_front.jpg"], ["23-1.jpeg", "https://images.static-bluray.com/movies/dvdcovers/1741_back.jpg"]]];
   var $ = (id) => document.getElementById(id);
   var V = (...a) => new Vector3(...a);
@@ -31547,7 +31489,7 @@ void main() {
   var soft = dbg && /swiftshader|llvmpipe/i.test(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL));
   r.setPixelRatio(soft ? 0.65 : min(1.4, devicePixelRatio));
   s.background = new Color(1516868);
-  s.fog = new FogExp2(6519196, 0.021);
+  s.fog = new FogExp2(7702182, 0.011);
   var redraw = true;
   var lastDraw = "";
   var lastFocus = null;
@@ -31563,6 +31505,7 @@ void main() {
   var navy = 1063046;
   var y = 16760083;
   var k = 2105386;
+  var w = 16775658;
   var metal = 9870760;
   var black = 1053473;
   function put(p, a, x = 0, h = 0, z = 0) {
@@ -31579,16 +31522,11 @@ void main() {
   function b(p, col, x, h, z, l, u, d, rad = 0) {
     return mesh(p, rad ? new RoundedBoxGeometry(l, u, d, 2, rad) : new BoxGeometry(l, u, d), col, x, h, z);
   }
-  function e(p, col, x, h, z, l, u, d) {
-    let a = mesh(p, new SphereGeometry(1, 28, 20), col, x, h, z);
-    a.scale.set(l, u, d);
-    return a;
-  }
-  function paint(fn, W = 512, H = 256) {
+  function paint(fn, W2 = 512, H = 256) {
     let a = document.createElement("canvas");
-    a.width = W;
+    a.width = W2;
     a.height = H;
-    fn(a.getContext("2d"), W, H);
+    fn(a.getContext("2d"), W2, H);
     let t = new CanvasTexture(a);
     t.colorSpace = SRGBColorSpace;
     t.anisotropy = 8;
@@ -31613,15 +31551,15 @@ void main() {
   put(s, new DirectionalLight(16775399, 1.25), 3, 7, 4);
   put(s, new DirectionalLight(15068927, 0.9), -4, 5, -5);
   function label(p, str, x, h, z, l, u, color = "#ffca18", bg = null, italic = true) {
-    let m = paint((a, W, H) => {
+    let m = paint((a, W2, H) => {
       if (bg) {
         a.fillStyle = bg;
-        a.fillRect(0, 0, W, H);
+        a.fillRect(0, 0, W2, H);
       }
       a.fillStyle = color;
       a.font = (italic ? "italic " : "") + "1000 " + H * 0.76 + "px Arial";
       a.textAlign = "center";
-      a.fillText(str, W / 2, H * 0.77, W * 0.94);
+      a.fillText(str, W2 / 2, H * 0.77, W2 * 0.94);
     }, 1024, Math.round(1024 * u / l));
     m.alphaTest = 0.4;
     m.transparent = false;
@@ -31641,31 +31579,37 @@ void main() {
     p.clear();
     for (let [m, gs] of mats.values()) mesh(p, mergeGeometries(gs), m);
   }
-  var carpet = paint((a, W, H) => {
-    let d = a.createImageData(W, H);
+  var carpet = paint((a, W2, H) => {
+    let d = a.createImageData(W2, H);
     for (let i = 0; i < d.data.length; i += 4) {
       let q = Math.random() * 52;
-      d.data.set([48 + q, 46 + q, 42 + q, 255], i);
+      d.data.set([9 + 0.49 * q, 34 + 0.79 * q, 84 + q, 255], i);
     }
     a.putImageData(d, 0, 0);
   }, 512, 512);
   carpet.map.wrapS = carpet.map.wrapT = RepeatWrapping;
-  carpet.map.repeat.set(10, 11);
+  carpet.map.repeat.set(14, 20);
   carpet.transparent = false;
-  b(store, carpet, 0, -0.06, 0, 16, 0.12, 17);
-  b(store, 14079433, 0, 3.8, 0, 16, 0.1, 17);
-  for (let i = -8; i <= 8; i++) b(store, 10856097, i, 3.745, 0, 0.016, 0.012, 17);
-  for (let i = -8; i <= 8; i++) b(store, 10856097, 0, 3.745, i, 16, 0.012, 0.016);
-  for (let x = -7; x <= 7; x += 2.8) for (let z = -7; z < 8; z += 2) {
-    b(store, 12303026, x, 3.732, z, 0.33, 0.04, 2);
-    for (let dx of [-0.068, 0.068]) b(store, lights, x + dx, 3.69, z, 0.108, 0.047, 1.97);
+  var W = 70 * 0.3048;
+  var D = 100 * 0.3048;
+  var X = W / 2;
+  var Z = D / 2;
+  b(store, carpet, 0, -0.06, 0, W, 0.12, D);
+  b(store, 14802903, 0, 4.21, 0, W, 0.1, D);
+  for (let i = -17; i <= 17; i++) b(store, 12171444, i * 0.61, 4.155, 0, 0.013, 0.012, D);
+  for (let i = -12; i <= 12; i++) b(store, 12171444, 0, 4.155, i * 1.22, W, 0.012, 0.013);
+  for (let i = -4; i <= 4; i++) for (let j = -6; j <= 6; j++) {
+    let x = i * 2.44, z = j * 2.44;
+    b(store, 12106690, x, 4.135, z, 0.55, 0.047, 1.33);
+    b(store, lights, x, 4.104, z, 0.48, 0.019, 1.22);
+    b(store, 14277603, x, 4.091, z, 0.025, 0.01, 1.22);
   }
   var bounds = [];
   var sections = [];
   var slots = [];
   var heldBag = [];
-  function block(x, z, w, d, obj) {
-    bounds.push({ x, z, w: w / 2, d: d / 2, obj });
+  function block(x, z, w2, d, obj) {
+    bounds.push({ x, z, w: w2 / 2, d: d / 2, obj });
   }
   var shade = paint((a) => {
     a.scale(1, 0.5);
@@ -31677,8 +31621,8 @@ void main() {
     a.fillRect(0, 0, 512, 512);
   });
   shade.depthWrite = false;
-  function shadow(p, x, z, w, d) {
-    return face(p, shade, x, 5e-3, z, w, d).rotateX(-pi / 2);
+  function shadow(p, x, z, w2, d) {
+    return face(p, shade, x, 5e-3, z, w2, d).rotateX(-pi / 2);
   }
   function ticketSign(p, x, h, z, size) {
     let a = group(p, x, h, z);
@@ -31690,27 +31634,30 @@ void main() {
     label(a, "VIDEO", 0.39, -0.24, 0.064, 0.96, 0.31);
     return a;
   }
-  for (let [x, z, a, width, txt] of [[0, -8.38, 0, 16, "NEW RELEASES"], [-7.91, 0, pi / 2, 17, "ACTION   \u2022   THRILLERS"], [7.91, 0, -pi / 2, 17, "COMEDY   \u2022   FAMILY"]]) {
-    let p = group(store, x, 0, z);
-    p.rotation.y = a;
-    b(p, 15248693, 0, 1.9, 0, width, 3.8, 0.14);
-    ticketSign(p, 0, 2.93, 0.15, 1.32);
-    for (let u of [-5.4, 5.4]) {
-      b(p, black, u, 2.92, 0.15, 1.65, 1.03, 0.16, 0.035);
-      label(p, u < 0 ? "COMING SOON" : "NOW PLAYING", u, 2.92, 0.235, 1.52, 0.84, "#fece39", "#103776", false);
+  for (let [x, z, angle, len, title] of [[0, -Z, 0, W, "NEW RELEASES"], [-X, 0, pi / 2, D, "MOVIES"], [X, 0, -pi / 2, D, "GAMES"]]) {
+    const p = group(store, x, 0, z);
+    p.rotation.y = angle;
+    b(p, 15788494, 0, 2.1, 0, len, 4.2, 0.14);
+    b(p, navy, 0, 3, 0.09, len, 1.45, 0.06);
+    b(p, y, 0, 2.31, 0.13, len, 0.1, 0.03);
+    b(p, y, 0, 3.71, 0.13, len, 0.045, 0.03);
+    for (let u of [-1, 1]) {
+      ticketSign(p, u * len * 0.354, 3.02, 0.19, 1.03);
+      for (let j = 0; j < 4; j++) b(p, 1987746, u * (len * 0.247 + j * 0.24), 3, 0.14, 0.11, 1.3, 0.016).rotation.z = -0.34;
     }
+    label(p, title, 0, 3.05, 0.16, title === "NEW RELEASES" ? 7.1 : 4.1, 0.85);
   }
-  var glass = group(store, 0, 0, 8.38);
+  var glass = group(store, 0, 0, Z - 0.08);
   glass.rotation.y = pi;
-  var windows = paint((a, W, H) => {
+  var windows = paint((a, W2, H) => {
     let g = a.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, "#020826");
     g.addColorStop(0.6, "#223254");
     g.addColorStop(1, "#090f23");
     a.fillStyle = g;
-    a.fillRect(0, 0, W, H);
+    a.fillRect(0, 0, W2, H);
     for (let i = 0; i < 90; i++) {
-      let x = Math.random() * W, h = H * (0.46 + Math.random() * 0.18);
+      let x = Math.random() * W2, h = H * (0.46 + Math.random() * 0.18);
       a.fillStyle = i % 3 ? "#f69f62" : "#cee3ff";
       a.fillRect(x, h, 4, 2);
       a.globalAlpha = 0.14;
@@ -31718,13 +31665,13 @@ void main() {
       a.globalAlpha = 1;
     }
   }, 2048, 512);
-  face(glass, windows, 0, 1.84, 0, 16, 3.76);
-  for (let i = -8; i <= 8; i += 2) b(glass, k, i, 1.8, 0.02, 0.075, 3.7, 0.07);
-  for (let i of [0.16, 1.04, 2.75, 3.52]) b(glass, k, 0, i, 0.02, 16, 0.085, 0.09);
-  b(glass, navy, 0, 3.24, 0.06, 16, 0.94, 0.1);
+  face(glass, windows, 0, 2, 0, W, 4.1);
+  for (let i = -10; i <= 10; i += 2) b(glass, k, i, 2, 0.02, 0.075, 4.1, 0.07);
+  for (let i of [0.16, 1.04, 2.75, 3.52]) b(glass, k, 0, i, 0.02, W, 0.085, 0.09);
+  b(glass, navy, 0, 3.45, 0.06, W, 1.32, 0.1);
   ticketSign(glass, 0, 3.12, 0.16, 1.1);
   for (let i of [-1, 1]) b(glass, metal, i * 0.18, 1.23, 0.12, 0.05, 0.61, 0.06);
-  var desk = group(s, 4.8, 0, 5.54);
+  var desk = group(s, 4.9, 0, 8.74);
   desk.rotation.y = -pi / 2;
   b(desk, black, 0, 0.07, 0, 1.36, 0.14, 0.62);
   b(desk, navy, 0, 0.53, 0, 1.43, 0.89, 0.704, 0.035);
@@ -31759,12 +31706,13 @@ void main() {
   b(desk, beige, 0.464, 1.123, 0, 0.252, 0.193, 0.27, 0.022);
   b(desk, k, 0.464, 1.19, 0.137, 0.195, 0.024, 4e-3);
   batch(desk);
-  block(4.8, 5.54, 0.8, 1.56, desk);
-  shadow(store, 4.8, 5.54, 1.9, 3);
-  var pay = group(store, 4.8, 2.58, 5.54);
-  pay.rotation.y = -1.1;
-  label(pay, "CHECKOUT", 0, 0, 0, 2.15, 0.44, "#ffce20", "#0e3883");
-  for (let x of [-0.82, 0.82]) b(pay, k, x, 0.68, 0, 0.01, 1.25, 0.01);
+  for (let i = -1; i <= 1; i++) {
+    let station = i === 0 ? desk : desk.clone();
+    if (i) s.add(station);
+    station.position.z += 1.51 * i;
+    block(4.9, station.position.z, 0.8, 1.51, station);
+    shadow(store, 4.9, station.position.z, 1.91, 2.8);
+  }
   var films = [
     ["The Matrix", 1999, "Sci-Fi", "A programmer follows a stranger into a second reality.", "#087044"],
     ["The Italian Job", 2003, "Action", "A crew plans a gold heist on the streets of Los Angeles.", "#d64b22"],
@@ -31791,6 +31739,75 @@ void main() {
     ["The Day After Tomorrow", 2004, "Action", "A scientist sets out to reach his son during an extreme storm.", "#578eb9"],
     ["Training Day", 2001, "Crime", "A rookie spends a dangerous day with a veteran officer.", "#926941"]
   ];
+  var games = [
+    ["Madden NFL 2005", 2004, "Football", "Call the plays and take a team through a full season."],
+    ["Burnout 3: Takedown", 2004, "Racing", "Race through traffic and earn boost for risky driving."],
+    ["Gran Turismo 3", 2001, "Racing", "Win licenses and work your way up through the race classes."],
+    ["NBA Live 2005", 2004, "Basketball", "Play a full season or compete in the dunk contest."],
+    ["Halo 2", 2004, "Action", "Team up for a campaign or try split-screen multiplayer."],
+    ["Project Gotham Racing 2", 2003, "Racing", "Gain points for clean passes and controlled slides."],
+    ["ESPN NFL 2K5", 2004, "Football", "Play a quick matchup or run your own franchise."],
+    ["Fable", 2004, "RPG", "Your choices shape the reputation of an aspiring hero."],
+    ["Mario Kart: Double Dash!!", 2003, "Racing", "Pair two drivers on one kart for split-screen races."],
+    ["Super Smash Bros. Melee", 2001, "Fighting", "Battle up to three friends in arena matches."],
+    ["Metroid Prime", 2002, "Adventure", "Explore isolated ruins and recover lost upgrades."],
+    ["Animal Crossing", 2002, "Life sim", "Move into a village that changes with the seasons."]
+  ];
+  games.forEach(([title, year, type, desc], i) => {
+    const sys = ["PlayStation 2", "Xbox", "GameCube"][i >> 2], color = ["#103998", "#29671c", "#4e3193"][i >> 2];
+    films.push([title, year, sys + " \xB7 " + type, desc, color]);
+    function sleeve(back) {
+      let el = document.createElement("canvas");
+      el.width = 480;
+      el.height = 672;
+      let a = el.getContext("2d");
+      const text = (str, y2, size, col = "#fff") => {
+        a.textAlign = "center";
+        a.fillStyle = col;
+        a.font = "900 " + size + "px Arial";
+        a.fillText(str, 240, y2, 436);
+      };
+      a.fillStyle = ["#234567", "#b63d17", "#17568b", "#944026", "#536027", "#305375", "#183567", "#5e361d", "#af275f", "#633191", "#277075", "#538030"][i];
+      a.fillRect(0, 0, 480, 672);
+      a.fillStyle = color;
+      a.fillRect(0, 450, 480, 105);
+      a.fillStyle = "#111625";
+      a.fillRect(0, 0, 480, 80);
+      text(sys.toUpperCase(), 55, 42);
+      a.fillStyle = "#ffcf24";
+      a.fillRect(0, 555, 480, 117);
+      text("BLOCKBUSTER", 620, 54, "#0d3383");
+      text("GAME RENTAL   /   " + (40500 + i), 651, 21, "#0d3383");
+      if (!back) {
+        a.save();
+        a.rotate(-0.35);
+        a.fillStyle = "#ffffff20";
+        for (let k2 = 0; k2 < 8; k2++) a.fillRect(-250, 230 + k2 * 41, 900, 21);
+        a.restore();
+        text(String(i + 1).padStart(2, "0"), 326, 230, "#ffffff81");
+        let parts = title.split(" "), n = Math.ceil(parts.length / 2);
+        text(parts.slice(0, n).join(" "), 342, 69);
+        text(parts.slice(n).join(" "), 412, 65, "#ffdc48");
+        text(type.toUpperCase(), 506, 26);
+      } else {
+        text(title, 150, 42);
+        text(type + "   /   " + year, 202, 27, "#ffdb3b");
+        let line = "", h = 288;
+        for (let word of desc.split(" ")) {
+          if ((line + word).length > 26) {
+            text(line, h, 29);
+            line = "";
+            h += 42;
+          }
+          line += word + " ";
+        }
+        text(line, h, 29);
+        text("RETURN DISC IN THIS CASE", 509, 25, "#ffdd42");
+      }
+      return [el.toDataURL(), ""];
+    }
+    sleeves.push([sleeve(false), sleeve(true)]);
+  });
   var atlas = document.createElement("canvas");
   atlas.width = 2048;
   atlas.height = 2304;
@@ -31799,14 +31816,14 @@ void main() {
     let count = 0;
     async function load(i) {
       let img = new Image();
-      img.src = "shelf" + i + ".jpg";
+      img.src = i < 24 ? "shelf" + i + ".jpg" : sleeves[i][0][0];
       await img.decode();
       let x = i % 8 * 256, y2 = Math.floor(i / 8) * 384;
       ctx.drawImage(img, x, y2, 256, 384);
       films[i].push(img.src);
-      $("msg").textContent = "Stocking shelves \xB7 " + ++count + " / 24";
+      $("msg").textContent = "Stocking shelves \xB7 " + ++count + " / " + films.length;
     }
-    for (let i = 0; i < 24; i += 4) await Promise.all([0, 1, 2, 3].map((j) => load(i + j)));
+    for (let i = 0; i < films.length; i += 4) await Promise.all([0, 1, 2, 3].map((j) => load(i + j)));
     tex.needsUpdate = true;
   })();
   var tex = new CanvasTexture(atlas);
@@ -31822,38 +31839,40 @@ void main() {
   function bay(x, z, rot2, count, title, back = false) {
     let root = group(s, x, 0, z);
     root.rotation.y = rot2;
-    let len = count * 0.19 + 0.08, ht = back ? 2.16 : 1.7, geo = [], first = seed++ * 5;
+    let len = count * 0.19 + 0.08, ht = back ? 2.16 : 1.455, first = seed++ * 5;
     block(x, z, rot2 ? 0.83 : len, rot2 ? len : 0.83, root);
     shadow(store, x, z, rot2 ? 1.84 : len * 1.32, rot2 ? len * 1.32 : 1.84);
     b(root, 2106677, 0, ht / 2, 0, len, ht, 0.23);
     b(root, 1053985, 0, 0.083, 0, len, 0.166, 0.77);
     root.userData.title = title;
     for (let a of [-1, 1]) {
-      b(root, 13016948, a * (len / 2 - 0.026), ht / 2, 0, 0.06, ht, 0.74);
-      for (let j = 0.15; j < ht; j += 0.1) b(root, 5585452, a * (len / 2 + 5e-3), j, 0, 6e-3, 9e-3, 0.74);
+      b(root, 1526167, a * (len / 2 - 0.026), ht / 2, 0, 0.06, ht, 0.74);
+      for (let j = 0.15; j < ht; j += 0.1) b(root, 1192297, a * (len / 2 + 5e-3), j, 0, 6e-3, 9e-3, 0.74);
     }
     for (let side of back ? [1] : [1, -1]) {
       let h = group(root);
       h.rotation.y = side < 0 ? pi : 0;
-      b(h, 3681576, 0, ht - 0.042, 0.22, len, 0.084, 0.305);
-      let board = back ? x === 0 ? "THE LAST BLOCKBUSTER" : title : title;
-      b(h, 15986403, 0, ht + 0.082, 0.206, board.length > 14 ? 3.18 : 1.38, 0.178, 0.043);
-      label(h, board, 0, ht + 0.082, 0.23, board.length > 14 ? 3.13 : 1.32, 0.156, "#133e86", "#fff9e8", false);
+      b(h, navy, 0, ht - 0.042, 0.22, len, 0.084, 0.305);
+      let board = title;
+      b(h, y, 0, ht + 0.082, 0.206, board.length > 14 ? 3.18 : 1.38, 0.178, 0.043);
+      label(h, board, 0, ht + 0.082, 0.23, board.length > 14 ? 3.13 : 1.32, 0.156, "#073889", "#ffce25", false);
       for (let u of [-1, 1]) for (let i = 0; i < 3; i++) b(h, 3155229, u * (len / 2 - 0.09), ht / 2, 0.19 + i * 0.089, 9e-3, ht, 9e-3);
-      for (let j = 0; j < (back ? 7 : 6); j++) {
+      for (let j = 0; j < (back ? 7 : 5); j++) {
         let level = 0.29 + j * 0.238;
         b(h, k, 0, level - 0.121, 0.24, len, 0.019, 0.29);
         b(h, 3023392, 0, level - 0.089, 0.384, len, 0.013, 0.012);
         b(h, 2563353, 0, level - 0.067, 0.384, len, 8e-3, 0.012);
-        for (let u = 0; u < count; u++) b(h, k, (u - count / 2) * 0.19, level - 0.092, 0.384, 7e-3, 0.062, 8e-3);
+        for (let u = 0; u < count; u += 3) b(h, k, (u - count / 2) * 0.19, level - 0.092, 0.384, 7e-3, 0.062, 8e-3);
         for (let i = 0; i < count; i++) {
-          let xx = (i - (count - 1) / 2) * 0.19, idx = (first + j * 7 + i + (side < 0 ? 10 : 0)) % films.length;
+          let xx = (i - (count - 1) / 2) * 0.19, idx = (first + j * 7 + i + (side < 0 ? 10 : 0)) % 24;
           if (title === "NEW RELEASES") idx = [4, 9, 19, 21, 22][(i + j * 2) % 5];
           const picks = { "ACTION": [1, 6, 12, 13, 7, 22, 23], "COMEDY": [5, 4, 8, 19, 21, 15], "SCI-FI": [0, 9, 13, 16, 22], "DRAMA": [3, 10, 11, 14, 15, 19], "THRILLERS": [7, 17, 23, 1, 2], "FAMILY": [18, 20, 5, 16, 8, 14] };
           if (picks[title]) idx = picks[title][(i + j * 2 + (side < 0 ? 1 : 0)) % picks[title].length];
+          if (title === "PLAYSTATION 2") idx = 24 + (i + 2 * j) % 4;
+          if (title === "XBOX") idx = 28 + (i + j) % 4;
+          if (title === "GAMECUBE") idx = 32 + (i + j) % 4;
           if (!first && j === 4 && i === Math.floor(count / 2)) idx = 0;
           let zz = 0.345;
-          b(h, 1448229, xx, level, 0.222, 0.169, 0.227, 0.107);
           {
             let p = V(xx, level, zz * side);
             p.x *= side;
@@ -31865,110 +31884,139 @@ void main() {
       }
     }
     batch(root);
-    let items = slots.filter((t) => t.root === root);
-    for (let t of items) {
-      let a = group(root, ...t.local.toArray());
-      a.rotation.order = "YXZ";
-      a.rotation.y = t.side < 0 ? pi : 0;
-      a.rotation.x = -0.095;
-      b(a, black, 0, 0, 0, 0.169, 0.231, 0.03);
-      mesh(a, cover(t.idx), jackets, 0, 0, 0.016);
-      t.obj = a;
-    }
     sections.push(root);
   }
-  bay(0, 0.05, 0, 17, "STAFF PICKS");
-  bay(-4.42, 0.05, 0, 17, "COMEDY");
-  bay(4.42, 0.05, 0, 17, "ACTION");
-  for (let z of [-2.56, -5.17]) for (let i of [-1, 1]) bay(i * 2.47, z, 0, 25, z === -2.56 ? i < 0 ? "SCI-FI" : "DRAMA" : i < 0 ? "FAMILY" : "THRILLERS");
-  for (let i = -1; i < 2; i++) bay(i * 4.61, -7.83, 0, 24, "NEW RELEASES", true);
-  for (let i of [-1, 1]) for (let j = -1; j < 1; j++) bay(i * 7.39, j * 4.73, -i * pi / 2, 24, i < 0 ? "ACTION" : "FAMILY", true);
-  var oak = 11827266;
-  var shop = group(s, 4.8, 0, 3.52);
-  block(4.8, 3.52, 0.84, 2.42, shop);
-  shop.rotation.y = -pi / 2;
-  b(shop, navy, 0, 0.5, 0, 2.42, 0.99, 0.74);
-  b(shop, 15186285, 0, 1, 0, 2.45, 0.078, 0.81, 0.015);
-  for (let i of [-1, 1]) {
-    let page = group(shop, i * 0.116, 1.06, 0.13);
-    page.rotation.z = -i * 0.047;
-    b(page, 16775645, 0, 0, 0, 0.226, 0.026, 0.302);
-    for (let j = 0; j < 11; j++) b(page, 7960709, 0, 0.014, 0.022 * j - 0.121, 0.18, 2e-3, 2e-3);
+  bay(0, 4.32, 0, 17, "STAFF PICKS");
+  for (let [x, front2, rear2] of [[-7.35, "FAMILY", "FAMILY"], [-4.52, "COMEDY", "DRAMA"], [-1.72, "FAVORITES", "COMEDY"], [1.72, "ACTION", "THRILLERS"], [4.52, "SCI-FI", "ACTION"], [7.35, "PLAYSTATION 2", "SCI-FI"]]) {
+    bay(x, -0.36, pi / 2, 31, front2);
+    bay(x, -9.02, pi / 2, 31, rear2);
   }
-  label(shop, "GUEST BOOK", 0, 1.125, -0.14, 0.4, 0.118, "#132554", "#f4ebcd", false);
-  for (let x of [-0.8, 0.8]) for (let j = 0; j < 6; j++) {
-    b(shop, j % 2 ? navy : y, x, 1.07 + 0.068 * j, 0, 0.44, 0.07, 0.34, 0.021);
-    label(shop, "BLOCKBUSTER", x, 1.07 + 0.068 * j, 0.172, 0.32, 0.047, j % 2 ? "#ffd533" : "#103686");
+  for (let i = -1; i <= 1; i++) bay(6.24 * i, -14.69, 0, 32, "NEW RELEASES", true);
+  for (let j = 0; j < 4; j++) {
+    bay(-10.09, -10.94 + 6.2 * j, pi / 2, 32, ["DRAMA", "FAMILY", "COMEDY", "FAVORITES"][j], true);
+    bay(10.09, -10.94 + 6.2 * j, -pi / 2, 32, ["ACTION", "THRILLERS", "XBOX", "GAMECUBE"][j], true);
   }
-  label(shop, "BEND \u2022 OREGON", 0, 0.57, 0.377, 1.75, 0.29);
-  batch(shop);
-  var souvenirs = group(s, 7.42, 0, 4.94);
-  souvenirs.rotation.y = -pi / 2;
-  block(7.42, 4.94, 0.72, 4.6, souvenirs);
-  b(souvenirs, oak, 0, 1.18, 0, 4.6, 2.36, 0.1);
-  for (let i = 0; i < 23; i++) b(souvenirs, 5584676, 0, 0.1 * i, 0.053, 4.6, 8e-3, 0.01);
-  for (let j = -2; j <= 2; j++) {
-    let tee = group(souvenirs, j * 0.87, 1.64, 0.135), col = j % 2 ? y : navy;
-    b(tee, col, 0, 0, 0, 0.51, 0.74, 0.068, 0.022);
-    for (let u of [-1, 1]) b(tee, col, 0.304 * u, 0.213, 0, 0.17, 0.292, 0.062, 0.016).rotation.z = u * 0.47;
-    e(tee, k, 0, 0.37, 0, 0.103, 0.051, 0.036);
-    ticketSign(tee, 0, 0.12, 0.047, 0.182);
-    for (let l = 0; l < 4; l++) {
-      b(tee, 3813416, 0, -0.6 - l * 0.25, 0.06, 0.87, 0.024, 0.41);
-      for (let i of [-1, 0, 1]) {
-        let mug = group(tee, i * 0.24, -0.499 - l * 0.25, 0.14);
-        mesh(mug, new CylinderGeometry(0.073, 0.065, 0.155, 16), i ? navy : y);
-        ticketSign(mug, 0, 0, 0.074, 0.051);
-      }
+  function banner(x, z, txt, width, angle = 0, blue = false, h = 3.07) {
+    let p = group(store, x, h, z);
+    p.rotation.y = angle;
+    for (let a of [-1, 1]) b(p, metal, a * width * 0.39, (4.1 - h) / 2, 0, 0.012, 4.1 - h, 0.012);
+    b(p, blue ? y : navy, 0, 0, 0, width, 0.59, 0.055);
+    for (let side of [0, pi]) {
+      let q = group(p);
+      q.rotation.y = side;
+      label(q, txt, 0, 0.015, 0.034, width - 0.1, 0.494, blue ? "#ffcd22" : "#0c358b", blue ? "#0e3988" : "#ffce24");
     }
   }
-  label(souvenirs, "THE LAST BLOCKBUSTER", 0, 2.2, 0.069, 3.14, 0.27, "#ffce38", "#163975");
-  batch(souvenirs);
-  var den = group(s, -7.26, 0, 5.38);
-  den.rotation.y = pi / 2;
-  block(-7.26, 5.38, 0.96, 4.22, den);
-  b(den, 2502964, 0, 0.015, 1.61, 4.34, 0.029, 3.64);
-  b(den, oak, 0, 0.38, 0.09, 2.65, 0.74, 0.6, 0.036);
-  b(den, 5848108, 0, 0.43, 0.399, 1.06, 0.455, 0.012);
-  for (let x of [-0.935, 0.935]) {
-    b(den, 13603410, x, 0.39, 0.404, 0.73, 0.62, 0.035, 0.018);
-    e(den, k, x * 0.76, 0.46, 0.44, 0.034, 0.033, 0.033);
+  banner(4.88, 8.65, "CHECKOUT", 3.3, -1.11, true);
+  banner(-5.62, 7.55, "MOVIE SNACKS", 3.67, 0.47);
+  banner(-6.37, 2.66, "COMEDY & FAMILY", 4.22);
+  banner(6.51, 2.66, "GAME ZONE", 3.63, 0, true);
+  banner(-5.42, -5.99, "DRAMA", 2.38);
+  banner(5.42, -5.99, "ACTION", 2.38);
+  ticketSign(store, 0, 3.03, 3.99, 1.14);
+  for (let x of [-0.71, 0.71]) b(store, metal, x, 3.61, 3.99, 0.013, 1.07, 0.013);
+  function endcap(x, z, idx, angle = 0) {
+    let post = group(store, x, 0.81, z);
+    post.rotation.y = angle;
+    b(post, navy, 0, 0, 0, 0.775, 1.37, 0.042);
+    b(post, y, 0, 0.047, 0.03, 0.715, 1.01, 0.015);
+    mesh(post, cover(idx), jackets, 0, 0.046, 0.049).scale.set(4.25, 4.28, 1);
+    label(post, idx >= 24 ? "RENT A GAME" : "RENT IT TONIGHT", 0, -0.559, 0.046, 0.71, 0.136);
   }
-  b(den, k, 0, 0.294, 0.43, 0.68, 0.13, 0.25);
-  b(den, black, 0, 0.299, 0.562, 0.39, 0.056, 9e-3);
-  b(den, black, 0, 1.39, 0, 2.03, 1.22, 0.127, 0.027);
-  b(den, navy, 0, 1.39, 0.066, 1.95, 1.13, 0.014);
-  ticketSign(den, 0, 1.46, 0.088, 0.684);
-  label(den, "BE KIND \u2022 REWIND", 0, 0.963, 0.102, 1.09, 0.119, "#fff1be");
-  for (let u of [-1, 1]) for (let j = 0; j < 10; j++) for (let i = 0; i < 3; i++) b(den, (j + i) % 2 ? 10599358 : 12636109, u * (1.47 + i * 0.228), 0.117 + j * 0.219, 0, 0.221, 0.212, 0.154, 0.014);
-  batch(den);
-  var table = group(s, -5.65, 0, 5.4);
-  block(-5.65, 5.4, 0.77, 1.44, table);
-  b(table, oak, 0, 0.47, 0, 0.77, 0.079, 1.44, 0.027);
-  for (let i of [-1, 1]) for (let j of [-1, 1]) b(table, oak, 0.3 * i, 0.228, j * 0.65, 0.068, 0.45, 0.068);
+  for (let [i, x] of [-7.35, -4.52, -1.72, 1.72, 4.52, 7.35].entries()) {
+    endcap(x, 2.645, [18, 4, 5, 1, 9, 24][i]);
+    endcap(x, -6.015, [20, 11, 8, 7, 12, 0][i]);
+  }
+  for (let x of [-7, -4, 4, 7]) {
+    let frame2 = group(glass, x, 1.92, 0.08);
+    b(frame2, k, 0, 0, 0, 1.13, 1.58, 0.052);
+    mesh(frame2, cover(x === -7 ? 19 : x < 0 ? 21 : x === 4 ? 22 : 4), jackets, 0, 0, 0.036).scale.set(6.6, 6.6, 1);
+  }
+  label(glass, "THANK YOU, HOUSTON", 0, 2.57, 0.13, 3.6, 0.35, "#fff", "#103781");
+  b(store, 794954, 0, 9e-3, 13.51, 3.67, 0.016, 2.23);
+  label(store, "BLOCKBUSTER", 0, 0.021, 13.5, 2.98, 0.48).rotation.x = -pi / 2;
+  var wrap = group(s, 6.26, 0, 11.33);
+  b(wrap, navy, 0, 0.48, 0, 3.48, 0.96, 0.65);
+  b(wrap, y, 0, 0.99, 0, 3.52, 0.077, 0.7);
+  label(wrap, "QUICK RETURN", -0.8, 0.54, 0.34, 1.49, 0.23);
+  b(wrap, k, -0.8, 0.77, 0.353, 0.67, 0.1, 0.026);
+  ticketSign(wrap, 0.88, 0.5, 0.37, 0.59);
+  batch(wrap);
+  block(6.26, 11.33, 3.55, 0.74, wrap);
+  for (let z of [7.13, 8.74, 10.25]) {
+    let a = group(store, 4.86, 2.16, z);
+    a.rotation.y = -pi / 2;
+    b(a, metal, 0, -0.56, 0, 0.036, 1.16, 0.036);
+    label(a, "0" + (z < 8 ? 1 : z < 9 ? 2 : 3), 0, 0, 0.025, 0.34, 0.295, "#063282", "#ffca1b");
+  }
+  for (let x of [-2.86, 2.86]) {
+    let p = group(s, x, 0, 12.96);
+    block(x, 12.96, 0.27, 0.74, p);
+    b(p, metal, 0, 0.08, 0, 0.24, 0.16, 0.72, 0.05);
+    for (let dz of [-0.28, 0.28]) b(p, 14145228, 0, 0.76, dz, 0.077, 1.46, 0.095, 0.027);
+    b(p, 14145228, 0, 1.46, 0, 0.081, 0.096, 0.63, 0.026);
+    b(p, navy, 0, 0.85, 0, 0.06, 0.75, 0.53);
+  }
+  var treats = group(s, -5.68, 0, 7.42);
+  block(-5.68, 7.42, 3.82, 0.95, treats);
+  var wrapper = [];
+  var candy = ["SOUR BITES", "TWISTS", "POPCORN", "GUMMIES", "CHOCOLATE", "MILK DUDS"];
+  var hues = ["#60a614", "#ca233a", "#ffbd19", "#ea5822", "#512321", "#e4a61f"];
+  b(treats, k, 0, 0.73, 0, 3.78, 1.46, 0.24);
+  for (let rot2 of [0, pi]) {
+    let p = group(treats);
+    p.rotation.y = rot2;
+    for (let j = 0; j < 5; j++) {
+      b(p, navy, 0, 0.16 + j * 0.248, 0.27, 3.79, 0.05, 0.39);
+      b(p, y, 0, 0.16 + j * 0.248, 0.47, 3.79, 0.027, 0.012);
+      for (let i = 0; i < 16; i++) {
+        let id = (Math.floor(i / 4) + j) % 6, xx = (i - 7.5) * 0.235, h = 0.281 + j * 0.248;
+        b(p, parseInt(hues[id].slice(1), 16), xx, h, 0.333, 0.216, 0.18, 0.174);
+        if (!wrapper[id]) wrapper[id] = sign(p, candy[id], xx, h, 0.424, 0.2, 0.071, id === 2 ? "#b92419" : "#fff").material;
+        else face(p, wrapper[id], xx, h, 0.424, 0.2, 0.071);
+      }
+    }
+    label(p, "3 FOR $3", 0, 1.438, 0.156, 1.84, 0.301, "#fff", "#cc1f24");
+  }
+  batch(treats);
+  shadow(store, -5.68, 7.42, 5.2, 2.43);
   for (let i = 0; i < 3; i++) {
-    b(table, k, 0, 0.53 + i * 0.04, 0.32, 0.21, 0.04, 0.123).rotation.y = i * 0.19;
+    let cooler = group(s, -9.92, 0, 10.94 + i * 1.14);
+    cooler.rotation.y = pi / 2;
+    block(-9.92, cooler.position.z, 1, 1.14, cooler);
+    b(cooler, k, 0, 1.13, 0, 1.135, 2.26, 0.82, 0.026);
+    label(cooler, ["ICE COLD", "DRINKS", "LEMONADE"][i], 0, 2.04, 0.421, 1.045, 0.331, "#fff", ["#b51922", "#13458a", "#188449"][i]);
+    for (let j = 0; j < 6; j++) {
+      b(cooler, metal, 0, 0.22 + j * 0.267, 0.47, 1.05, 0.027, 0.22);
+      for (let n = 0; n < 6; n++) {
+        let x = (n - 2.5) * 0.161, h = 0.337 + j * 0.267;
+        mesh(cooler, new CylinderGeometry(0.056, 0.068, 0.2, 10), [3283225, 1667114, 15636760][(i + j) % 3], x, h, 0.481);
+        mesh(cooler, new CylinderGeometry(0.067, 0.067, 0.095, 10), [14231082, 1666532, 9030962][(i + j) % 3], x, h, 0.481);
+        b(cooler, w, x, h + 0.106, 0.481, 0.066, 0.025, 0.067);
+      }
+    }
+    for (let u of [-1, 1]) b(cooler, lights, 0.51 * u, 1.014, 0.576, 0.024, 1.65, 0.021);
+    batch(cooler);
   }
-  b(table, y, 0, 0.556, -0.26, 0.249, 0.096, 0.21, 0.033);
-  b(table, y, 0, 0.624, -0.32, 0.292, 0.066, 0.068, 0.029);
-  batch(table);
-  for (let j of [-1, 1]) {
-    let bean = group(s, -4.67, 0, 5.38 + j * 1.02), col = j < 0 ? 9515091 : 1588884;
-    block(-4.67, 5.38 + j * 1.02, 1.04, 1.12, bean);
-    e(bean, col, 0, 0.23, 0, 0.55, 0.25, 0.56);
-    e(bean, col, 0.27, 0.39, 0, 0.29, 0.42, 0.5).rotation.z = -0.22;
-    shadow(store, -4.67, 5.38 + j * 1.02, 1.62, 1.72);
+  for (let [x, z, idx] of [[-2.83, 4.19, 5], [2.83, 4.19, 9], [-3.3, -6.51, 21], [3.3, -6.51, 4]]) {
+    let p = group(store, x, 2.58, z);
+    b(p, k, 0, 0.94, 0, 0.075, 1.38, 0.075);
+    p.rotation.y = -Math.sign(x) * 0.29;
+    b(p, black, 0, 0, 0, 1.1, 0.86, 0.83, 0.062);
+    b(p, navy, 0, 0, 0.421, 0.996, 0.733, 0.039, 0.018);
+    mesh(p, cover(idx), jackets, -0.25, 0, 0.452).scale.set(2.91, 3.02, 1);
+    label(p, "NOW", 0.235, 0.08, 0.451, 0.388, 0.147);
+    label(p, "RENTING", 0.235, -0.059, 0.451, 0.438, 0.133);
+    for (let j = 0; j < 14; j++) b(p, 663620, 0, j * 0.05 - 0.333, 0.459, 0.966, 4e-3, 3e-3);
   }
   batch(store);
   for (let root of sections) {
-    let items = slots.filter((t) => t.root === root), cases = new InstancedMesh(new BoxGeometry(0.169, 0.231, 0.03), new MeshStandardMaterial({ color: black }), items.length), pages = [];
+    let items = slots.filter((t) => t.root === root), cases = new InstancedMesh(new BoxGeometry(0.169, 0.231, 0.03), new MeshBasicMaterial({ color: black }), items.length), pages = [];
     items.forEach((t, i) => {
-      t.obj.updateMatrix();
-      let m = t.obj.matrix.clone();
+      let m = new Matrix4().makeRotationFromEuler(new Euler(-0.095, t.side < 0 ? pi : 0, 0, "YXZ")).setPosition(t.local);
       cases.setMatrixAt(i, m);
       let g = cover(t.idx).translate(0, 0, 0.016).applyMatrix4(m);
       pages.push(g);
-      root.remove(t.obj);
       t.show = (on) => {
         t.out = !on;
         cases.setMatrixAt(i, on ? m : new Matrix4().makeScale(0, 0, 0));
@@ -32001,8 +32049,8 @@ void main() {
   var pos = player.position;
   var heading = pi;
   var yaw = 0;
-  var pitch = 0.3;
-  var dist = 3.55;
+  var pitch = 0.22;
+  var dist = 3.16;
   var walk = 0;
   var phase = 0;
   var motion = 0;
@@ -32021,15 +32069,14 @@ void main() {
   var world = {};
   var q0 = {};
   var up = V(0, 1, 0);
-  var Z = V(0, 0, 1);
   var clock = new Clock();
   function reset() {
     leaveRack();
-    pos.set(-0.31, 0, 5.22);
+    pos.set(-0.31, 0, 11.84);
     heading = pi;
     yaw = 0;
-    pitch = 0.3;
-    dist = 3.55;
+    pitch = 0.22;
+    dist = 3.16;
     busy = null;
     motion = 0;
     walk = 0;
@@ -32122,6 +32169,20 @@ void main() {
         } else world[m.name] = V(0, 1, 0).applyQuaternion(q0[m.name]);
       }
     });
+    for (let [x, z, yaw0, size, tint] of [[5.88, 8.68, -pi / 2, 0.99, 3373518], [-5.98, -4.65, -pi / 2, 0.94, 9584951], [5.98, -4.65, -pi / 2, 1.02, 5593675], [-6.2, 8.67, pi, 0.96, 7161183]]) {
+      let person = clone(actor);
+      s.add(person);
+      person.position.set(x, 0, z);
+      person.scale.setScalar(size);
+      person.rotation.y = yaw0;
+      person.traverse((o) => {
+        if (o.isMesh && /shell|sleeve|collar|Crown|visor/i.test(o.name)) o.material = new MeshStandardMaterial({ color: tint });
+        if (o.name === "head") o.rotation.x += 0.16;
+        if (o.name === "forearmR" || o.name === "forearmL") o.rotation.x -= 0.18;
+      });
+      shadow(store, x, z, 1.16, 0.92);
+      block(x, z, 0.49, 0.41, person);
+    }
     artworkReady.then(() => {
       reset();
       clock.start();
@@ -32129,12 +32190,13 @@ void main() {
     }).catch((err) => {
       $("msg").textContent = String(err);
     });
-  }, (e2) => {
-    $("msg").textContent = "Model failed to load. " + e2.message;
+  }, (e) => {
+    $("msg").textContent = "Model failed to load. " + e.message;
   })).catch((err) => $("msg").textContent = String(err));
   function candidate() {
     let best = 1.32, choice = null;
     for (let t of slots) {
+      if (abs(t.p.x - pos.x) > 1.6 || abs(t.p.z - pos.z) > 1.6) continue;
       if (t.out || !t.root.visible) continue;
       let x = pos.x - t.p.x, z = pos.z - t.p.z, d = x * t.normal.x + z * t.normal.z, dx = x * t.normal.z - z * t.normal.x;
       if (d < 0.21 || d > 1.23 || abs(dx) > 0.91) continue;
@@ -32186,7 +32248,7 @@ void main() {
     let dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowDown: [0, -1], ArrowUp: [0, 1] }[code];
     if (!dir) return;
     let t = focus;
-    for (let i = 1; i <= 25; i++) {
+    for (let i = 1; i <= 48; i++) {
       let next = slots.find((a) => a.root === t.root && a.side === t.side && a.row === t.row + dir[1] * i && a.col === t.col + dir[0] * i);
       if (!next) break;
       if (!next.out) {
@@ -32221,7 +32283,7 @@ void main() {
     let name = films[held.idx][0];
     held = null;
     carry.visible = false;
-    say(name + " in your bag  \xB7  " + heldBag.length + " DVD" + (heldBag.length > 1 ? "s" : ""));
+    say(name + " in your bag  \xB7  " + heldBag.length + " item" + (heldBag.length > 1 ? "s" : ""));
   }
   function animate(dt) {
     let a = busy;
@@ -32259,8 +32321,8 @@ void main() {
     }
   }
   function collide(q) {
-    q.x = clamp2(q.x, -7.34, 7.34);
-    q.z = clamp2(q.z, -7.88, 7.82);
+    q.x = clamp2(q.x, -X + 0.48, X - 0.48);
+    q.z = clamp2(q.z, -Z + 0.48, Z - 0.56);
     for (let a of bounds) {
       let dx = q.x - clamp2(q.x, a.x - a.w, a.x + a.w), dz = q.z - clamp2(q.z, a.z - a.d, a.z + a.d), d = Math.hypot(dx, dz);
       if (d < 0.37 && d > 1e-4) {
@@ -32298,12 +32360,12 @@ void main() {
     floorShadow.visible = !browsing;
     if (browsing) {
       let f = focus, n = f.normal, aim = f.p.clone();
-      aim.y = clamp2(aim.y, 0.57, 1.41);
+      aim.y = clamp2(aim.y, 0.49, 1.59);
       let tangent = V(n.z, 0, -n.x);
       if (c.aspect > 1.2) aim.addScaledVector(tangent, 0.19);
       c.position.copy(aim).addScaledVector(n, c.aspect < 1 ? 1.02 : 1.32);
       c.lookAt(aim);
-      for (let a of bounds) a.obj.visible = true;
+      for (let a of bounds) a.obj.visible = a.obj === f.root || !a.obj.userData.title;
       return;
     }
     let side = busy ? 1 : 0;
@@ -32316,7 +32378,7 @@ void main() {
     eye2.y = clamp2(target.y + dy, 0.42, 3.49);
     let v = eye2.clone().sub(target);
     let lim = 1;
-    for (let [axis, size] of [["x", 7.72], ["z", 8.17]]) {
+    for (let [axis, size] of [["x", X - 0.24], ["z", Z - 0.27]]) {
       if (abs(v[axis]) > 1e-4) lim = min(lim, (Math.sign(v[axis]) * size - target[axis]) / v[axis]);
     }
     eye2.copy(target).addScaledVector(v, lim);
@@ -32350,69 +32412,69 @@ void main() {
       $("art").src = url;
       $("year").textContent = year + "  \xB7  " + genre;
       $("state").textContent = kind;
-      $("act").textContent = held ? "B   \xB7   Bag movie" : browsing ? "E   \xB7   Pick up" : "E   \xB7   Browse";
+      $("act").textContent = held ? "B   \xB7   Bag item" : browsing ? "E   \xB7   Pick up" : "E   \xB7   Browse";
       $("opts").hidden = !held;
       $("browse").hidden = true;
       last = item;
       mode = kind;
     }
-    $("msg").textContent = busy ? "" : flash > time && (!item || heldBag.length) ? notes : !item ? "Approach a movie shelf" : "";
+    $("msg").textContent = busy ? "" : flash > time && (!item || heldBag.length) ? notes : !item ? "Approach a shelf" : "";
   }
   $("act").onclick = () => held ? bag() : action();
   $("back").onclick = action;
   $("bag").onclick = bag;
   $("reset").onclick = () => {
     yaw = heading - pi;
-    pitch = 0.3;
-    dist = 3.55;
+    pitch = 0.22;
+    dist = 3.16;
   };
-  onkeydown = (e2) => {
-    if (e2.key.startsWith("Arrow") || e2.code === "Space" || e2.code === "Enter") e2.preventDefault();
+  onkeydown = (e) => {
+    if (e.key.startsWith("Arrow") || e.code === "Space" || e.code === "Enter") e.preventDefault();
     if (inspecting) {
-      caseKey(e2);
+      caseKey(e);
       return;
     }
     if (browsing) {
-      e2.preventDefault();
-      if (e2.code === "Escape") leaveRack();
-      else if (["KeyE", "Enter", "Space"].includes(e2.code) && !e2.repeat) action();
-      else moveRack(e2.code);
+      e.preventDefault();
+      if (e.code === "Escape") leaveRack();
+      else if (["KeyE", "Enter", "Space"].includes(e.code) && !e.repeat) action();
+      else moveRack(e.code);
       return;
     }
-    if (e2.repeat && e2.key.startsWith("Arrow") && !keys[e2.code]) return;
-    if (e2.code === "KeyI" && !e2.repeat) {
+    if (e.repeat && e.key.startsWith("Arrow") && !keys[e.code]) return;
+    if (e.code === "KeyI" && !e.repeat) {
       inspectCase();
       return;
     }
-    keys[e2.code] = true;
-    if (e2.repeat) return;
-    if (["KeyE", "Space", "Enter"].includes(e2.code)) action();
-    if (e2.code === "KeyB") bag();
-    if (e2.code === "KeyR") reset();
+    keys[e.code] = true;
+    if (e.repeat) return;
+    if (["KeyE", "Space", "Enter"].includes(e.code)) action();
+    if (e.code === "KeyB") bag();
+    if (e.code === "KeyR") reset();
   };
-  onkeyup = (e2) => keys[e2.code] = false;
+  onkeyup = (e) => keys[e.code] = false;
   onblur = () => {
     keys = {};
     joy.x = joy.y = 0;
   };
   var drag = null;
-  r.domElement.onpointerdown = (e2) => {
-    r.domElement.setPointerCapture(e2.pointerId);
-    drag = { x: e2.clientX, y: e2.clientY, d: 0 };
+  r.domElement.onpointerdown = (e) => {
+    r.domElement.setPointerCapture(e.pointerId);
+    drag = { x: e.clientX, y: e.clientY, d: 0 };
   };
-  r.domElement.onpointermove = (e2) => {
+  r.domElement.onpointermove = (e) => {
     if (!drag || browsing) return;
-    let dx = e2.clientX - drag.x, dy = e2.clientY - drag.y;
+    let dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     drag.d += abs(dx) + abs(dy);
-    drag.x = e2.clientX;
-    drag.y = e2.clientY;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
     yaw -= dx * 5e-3;
     pitch = clamp2(pitch + dy * 4e-3, -0.08, 1.05);
   };
-  r.domElement.onpointerup = (e2) => {
+  r.domElement.onpointerup = (e) => {
     if (drag && drag.d < 7 && !held && !busy && focus) {
       let ray = new Raycaster();
-      ray.setFromCamera({ x: e2.clientX / innerWidth * 2 - 1, y: 1 - e2.clientY / innerHeight * 2 }, c);
+      ray.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, c);
       let best = 0.22, choice = null;
       for (let t of slots) {
         if (t.root !== focus.root || t.side !== focus.side || t.out || !browsing && spot(t).distanceTo(pos) > 1.55) continue;
@@ -32430,18 +32492,18 @@ void main() {
     drag = null;
   };
   r.domElement.onpointercancel = () => drag = null;
-  r.domElement.onwheel = (e2) => dist = clamp2(dist + e2.deltaY * 3e-3, 1.66, 5);
-  function joystick(e2) {
-    let a = $("stick").getBoundingClientRect(), x = e2.clientX - a.x - a.width / 2, y2 = e2.clientY - a.y - a.height / 2, d = max(41, Math.hypot(x, y2));
+  r.domElement.onwheel = (e) => dist = clamp2(dist + e.deltaY * 3e-3, 1.66, 5);
+  function joystick(e) {
+    let a = $("stick").getBoundingClientRect(), x = e.clientX - a.x - a.width / 2, y2 = e.clientY - a.y - a.height / 2, d = max(41, Math.hypot(x, y2));
     joy = { x: x / d, y: y2 / d };
     $("dot").style.transform = "translate(" + joy.x * 37 + "px," + joy.y * 37 + "px)";
   }
-  $("stick").onpointerdown = (e2) => {
-    $("stick").setPointerCapture(e2.pointerId);
-    joystick(e2);
+  $("stick").onpointerdown = (e) => {
+    $("stick").setPointerCapture(e.pointerId);
+    joystick(e);
   };
-  $("stick").onpointermove = (e2) => {
-    if ($("stick").hasPointerCapture(e2.pointerId)) joystick(e2);
+  $("stick").onpointermove = (e) => {
+    if ($("stick").hasPointerCapture(e.pointerId)) joystick(e);
   };
   $("stick").onlostpointercapture = () => {
     joy = { x: 0, y: 0 };
@@ -32512,7 +32574,7 @@ void main() {
     a.textAlign = "center";
     a.fillStyle = "#14213c";
     a.font = "italic 900 39px Arial";
-    a.fillText("DVD", 56, 67);
+    a.fillText(i < 24 ? "DVD" : "GAME", 56, 67);
     a.font = "bold 35px Arial";
     a.fillText(films[i][1], 56, 1390);
     a.translate(56, 710);
@@ -32526,18 +32588,18 @@ void main() {
   }
   function updateCase() {
     if (!inspecting || !inspectionRenderer) return;
-    let W = stage.clientWidth, H = stage.clientHeight;
-    if (!W || !H) return;
-    if (inspectionRenderer.domElement.clientWidth !== W || inspectionRenderer.domElement.clientHeight !== H) inspectionRenderer.setSize(W, H);
-    let fit = min(1, W / H * 1.38);
-    eye.aspect = W / H;
+    let W2 = stage.clientWidth, H = stage.clientHeight;
+    if (!W2 || !H) return;
+    if (inspectionRenderer.domElement.clientWidth !== W2 || inspectionRenderer.domElement.clientHeight !== H) inspectionRenderer.setSize(W2, H);
+    let fit = min(1, W2 / H * 1.38);
+    eye.aspect = W2 / H;
     eye.zoom = fit * mag;
     eye.updateProjectionMatrix();
     let scale = H * eye.zoom / (2 * eye.position.z * Math.tan(eye.fov * pi / 360));
-    let mx = max(0, scale * 0.77 - W / 2 + 22), my = max(0, scale * 1.04 - H / 2 + 22);
+    let mx = max(0, scale * 0.77 - W2 / 2 + 22), my = max(0, scale * 1.04 - H / 2 + 22);
     panX = clamp2(panX, -mx, mx);
     panY = clamp2(panY, -my, my);
-    eye.setViewOffset(W, H, -panX, -panY, W, H);
+    eye.setViewOffset(W2, H, -panX, -panY, W2, H);
     dvd.rotation.set(tilt, rot, 0, "XYZ");
     inspectionRenderer.render(caseScene, eye);
     $("meter").textContent = Math.round(100 * mag) + "%";
@@ -32564,8 +32626,9 @@ void main() {
     $("inspect").hidden = false;
     $("summary").hidden = true;
     $("movie").textContent = films[ix][0];
-    $("overline").textContent = "DVD   /   " + films[ix][1] + "   /   " + films[ix][2].toUpperCase();
-    $("story").textContent = films[ix][3];
+    $("overline").textContent = (ix < 24 ? "DVD" : "GAME") + "   /   " + films[ix][1] + "   /   " + films[ix][2].toUpperCase();
+    $("story").textContent = films[ix][3] + (ix >= 24 ? " \u2022 Recreated store rental sleeve." : "");
+    for (let node of $("summary").children) if (!["story"].includes(node.id) && node !== $("summary").firstElementChild) node.hidden = ix >= 24;
     $("srcF").href = sleeves[ix][0][1];
     $("srcB").href = sleeves[ix][1][1];
     rot = 0.27;
@@ -32636,17 +32699,17 @@ void main() {
     let [a, b2] = [...points.values()];
     return max(1, Math.hypot(a.x - b2.x, a.y - b2.y));
   };
-  stage.onpointerdown = (e2) => {
-    if (e2.target !== inspectionRenderer.domElement) return;
+  stage.onpointerdown = (e) => {
+    if (e.target !== inspectionRenderer.domElement) return;
     anim = null;
-    stage.setPointerCapture(e2.pointerId);
-    points.set(e2.pointerId, { x: e2.clientX, y: e2.clientY });
+    stage.setPointerCapture(e.pointerId);
+    points.set(e.pointerId, { x: e.clientX, y: e.clientY });
   };
-  stage.onpointermove = (e2) => {
-    let old = points.get(e2.pointerId);
+  stage.onpointermove = (e) => {
+    let old = points.get(e.pointerId);
     if (!old) return;
-    let pair = points.size === 2, initial = pair ? gap() : 1, dx = e2.clientX - old.x, dy = e2.clientY - old.y;
-    points.set(e2.pointerId, { x: e2.clientX, y: e2.clientY });
+    let pair = points.size === 2, initial = pair ? gap() : 1, dx = e.clientX - old.x, dy = e.clientY - old.y;
+    points.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pair) {
       zoomBy(gap() / initial);
       return;
@@ -32660,21 +32723,21 @@ void main() {
     }
     updateCase();
   };
-  stage.onlostpointercapture = stage.onpointercancel = stage.onpointerup = (e2) => points.delete(e2.pointerId);
-  stage.addEventListener("wheel", (e2) => {
-    if (e2.target !== inspectionRenderer.domElement) return;
-    e2.preventDefault();
+  stage.onlostpointercapture = stage.onpointercancel = stage.onpointerup = (e) => points.delete(e.pointerId);
+  stage.addEventListener("wheel", (e) => {
+    if (e.target !== inspectionRenderer.domElement) return;
+    e.preventDefault();
     let a = stage.getBoundingClientRect();
-    zoomBy(Math.exp(-e2.deltaY * 19e-4), e2.clientX - a.left - a.width / 2, e2.clientY - a.top - a.height / 2);
+    zoomBy(Math.exp(-e.deltaY * 19e-4), e.clientX - a.left - a.width / 2, e.clientY - a.top - a.height / 2);
   }, { passive: false });
   new ResizeObserver(() => updateCase()).observe(stage);
-  function caseKey(e2) {
-    if (e2.repeat) return;
-    if (["Escape", "KeyI", "Space", "KeyE"].includes(e2.code)) closeCase();
-    if (e2.code === "ArrowRight" || e2.code === "ArrowLeft") flip(Math.round(rot / (pi / 2)) * (pi / 2) + (e2.code === "ArrowRight" ? pi / 2 : -pi / 2));
-    if (e2.code === "KeyF") flip(cos(rot) < 0 ? 0 : pi);
-    if (e2.code === "Equal") zoomBy(1.4);
-    if (e2.code === "Minus") zoomBy(1 / 1.4);
+  function caseKey(e) {
+    if (e.repeat) return;
+    if (["Escape", "KeyI", "Space", "KeyE"].includes(e.code)) closeCase();
+    if (e.code === "ArrowRight" || e.code === "ArrowLeft") flip(Math.round(rot / (pi / 2)) * (pi / 2) + (e.code === "ArrowRight" ? pi / 2 : -pi / 2));
+    if (e.code === "KeyF") flip(cos(rot) < 0 ? 0 : pi);
+    if (e.code === "Equal") zoomBy(1.4);
+    if (e.code === "Minus") zoomBy(1 / 1.4);
   }
 })();
 /*! Bundled license information:

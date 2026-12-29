@@ -1,0 +1,10 @@
+{
+  "name": "blockbuster-movie-viewer",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node tests/layout.cjs && node tests/rack.cjs"
+  },
+  "dependencies": {"three":"0.180.0"},
+  "devDependencies": {"esbuild":"0.28.2"}
+}
