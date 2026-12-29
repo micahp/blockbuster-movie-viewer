@@ -5,7 +5,7 @@ const cut=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)))
 const {abs,max,min,PI:pi}=Math,clamp=(x,a,b)=>max(a,min(b,x))
 const snackRack=()=>{}, coolerStock=()=>{},dummy=()=>({rotation:{},position:{},scale:{set(){}},clone(){return dummy()}})
 const group=dummy,store={},s={add(){}},shadow=dummy,b=dummy,e=dummy,sign=dummy,label=dummy,ticketSign=dummy,face=dummy,mesh=dummy,batch=dummy,cover=dummy,glass={},desk=dummy(),T={CylinderGeometry:class{}},k=1,y=1,metal=1,navy=1,black=1,w=1,lights=1
-const jackets={},racks=[]
+const poster=dummy,posterMaterial={},tv=dummy,jackets={},racks=[]
 function bay(x,z,rot,count,title,back=false){
  const len=count*.19+.08
  block(x,z,rot?.83:len,rot?len:.83,{})
@@ -14,7 +14,7 @@ function bay(x,z,rot,count,title,back=false){
 let block
 eval(cut('const W=70','b(store,carpet')+cut('const bounds=', 'let shade=').replace('function block','block=function')+cut('for(let i=-1;i<=1;i++){\n let station','const films=')+cut('// The middle aisle','batch(store)')+cut('function collide','function go(')+src.match(/for\(let \[x,z,yaw0,size,tint\] of .*?\{/)[0]+'block(x,z,.49,.41,{})}'+`
 assert(Math.abs(W*D/.3048**2-7000)<.001)
-assert.equal(racks.length,24)
+assert.equal(racks.length,26)
 const accessible=new Set(),queue=[[0,118]]
 for(let j=0;j<queue.length;j++){
  let [a,b]=queue[j],key=a+','+b;if(accessible.has(key))continue

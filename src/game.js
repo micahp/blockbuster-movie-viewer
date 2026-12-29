@@ -84,13 +84,43 @@ function panel(geo,i){
 }
 const inks=[0xefad05,0xb21426,0xffc925,0x005535,0xdf5315,0xdbee02,0x50156f,0xb41526]
 const boxes=inks.map((col,i)=>panel(new T.PlaneGeometry(1,1),i))
+// A pinched pillow pack uses a corrugated heat seal at either end.
+const pouchTypes=new Set([1,2,4,5,7])
+const packs=new Map()
+function packet(i,side){
+ const key=i*2+(side===1?1:0)
+ if(packs.has(key))return packs.get(key)
+ const geo=new T.PlaneGeometry(1,1,20,10)
+ const pos=geo.attributes.position
+ for(let j=0;j<pos.count;j++){
+  const u=pos.getX(j),v=pos.getY(j),edge=Math.abs(u)*2
+  const rib=Math.sin(52*v+3*u)*.012
+  const width=1-.22*Math.sin(Math.PI*edge)
+  const z=.48*Math.pow(Math.max(0,1-(v*2)**2),.56)*Math.max(0,1-edge**6)
+  pos.setXYZ(j,u+Math.cos(30*v)*.005*edge,v*width+.012*Math.sin(u*15+i),side*z+edge**3*(rib*3+.05*Math.sin(17*u+v*4))+z*.05*Math.cos(35*u-4*v))
+ }
+ geo.computeVertexNormals()
+ panel(geo,i);packs.set(key,geo);return geo
+}
+const foil=new T.MeshPhongMaterial({map:cartons.map,side:T.DoubleSide,specular:0x494949,shininess:45})
 function carton(p,i,x,h,z,width,height,depth,tilt){
  const q=group(p,x,h,z)
  q.rotation.y=tilt;q.rotation.x=-.075
+ if(pouchTypes.has(i)){
+  q.rotation.z=tilt*.48
+  const hh=height*(i===7?.82:1.08)
+  q.position.y+=(hh-height)*.47
+  for(const side of [1,-1]){
+   mesh(q,packet(i,side),foil).scale.set(width*.94,hh,depth)
+   b(q,inks[i],side*.489*width,0,0,width*.052,hh*.98,.002)
+  }
+  return
+ }
  b(q,inks[i],0,0,0,width,height,depth)
  mesh(q,boxes[i],cartons,0,0,depth/2+.0006).scale.set(width*.997,height*.989,1)
  mesh(q,boxes[i],cartons,0,height/2+.0005,0).rotateX(-pi/2).scale.set(width*.98,depth*.95,1)
 }
+
 function priceTag(price,title){
  let m=paint((a,W,H)=>{
   a.fillStyle='#f8f5e5';a.fillRect(0,0,W,H)
@@ -256,7 +286,7 @@ const films=[
 ['Dodgeball',2004,'Comedy','A small gym enters a tournament to save itself.','#de4424'],
 ['The Day After Tomorrow',2004,'Action','A scientist sets out to reach his son during an extreme storm.','#578eb9'],
 ['Training Day',2001,'Crime','A rookie spends a dangerous day with a veteran officer.','#926941']]
-// Original text-only store sleeves, with period inventory information.
+
 const games=[
  ['Madden NFL 2005',2004,'Football','Call the plays and take a team through a full season.'],
  ['Burnout 3: Takedown',2004,'Racing','Race through traffic and earn boost for risky driving.'],
@@ -271,50 +301,170 @@ const games=[
  ['Metroid Prime',2002,'Adventure','Explore isolated ruins and recover lost upgrades.'],
  ['Animal Crossing',2002,'Life sim','Move into a village that changes with the seasons.']
 ]
+const isGame=i=>i>=24&&i<36
+const posterSheet=document.createElement('canvas')
+posterSheet.width=2048;posterSheet.height=1920
+const posterMaterial=new T.MeshBasicMaterial({map:new T.CanvasTexture(posterSheet)})
+posterMaterial.map.colorSpace=T.SRGBColorSpace;posterMaterial.map.anisotropy=4
+function poster(i){
+ const g=new T.PlaneGeometry(.16,.226),uv=g.attributes.uv
+ for(let j=0;j<4;j++)uv.setXY(j,(i%8+.01+uv.getX(j)*.98)/8,1-(Math.floor(i/8)+.99-uv.getY(j)*.98)/5)
+ return g
+}
 games.forEach(([title,year,type,desc],i)=>{
- const sys=['PlayStation 2','Xbox','GameCube'][i>>2],color=['#103998','#29671c','#4e3193'][i>>2]
- films.push([title,year,sys+' · '+type,desc,color])
- function sleeve(back){
-  let el=document.createElement('canvas');el.width=480;el.height=672;let a=el.getContext('2d')
-  const text=(str,y,size,col='#fff')=>{a.textAlign='center';a.fillStyle=col;a.font='900 '+size+'px Arial';a.fillText(str,240,y,436)}
-  a.fillStyle=['#234567','#b63d17','#17568b','#944026','#536027','#305375','#183567','#5e361d','#af275f','#633191','#277075','#538030'][i];a.fillRect(0,0,480,672);a.fillStyle=color;a.fillRect(0,450,480,105)
-  a.fillStyle='#111625';a.fillRect(0,0,480,80);text(sys.toUpperCase(),55,42)
-  a.fillStyle='#ffcf24';a.fillRect(0,555,480,117);text('BLOCKBUSTER',620,54,'#0d3383');text('GAME RENTAL   /   '+(40500+i),651,21,'#0d3383')
-  if(!back){
-   a.save();a.rotate(-.35);a.fillStyle='#ffffff20';for(let k=0;k<8;k++)a.fillRect(-250,230+k*41,900,21);a.restore()
-   text(String(i+1).padStart(2,'0'),326,230,'#ffffff81')
-   let parts=title.split(' '),n=Math.ceil(parts.length/2)
-   text(parts.slice(0,n).join(' '),342,69);text(parts.slice(n).join(' '),412,65,'#ffdc48');text(type.toUpperCase(),506,26)
-  }else{
-   text(title,150,42);text(type+'   /   '+year,202,27,'#ffdb3b')
-   let line='',h=288
-   for(let word of desc.split(' ')){if((line+word).length>26){text(line,h,29);line='';h+=42}line+=word+' '}text(line,h,29)
-   text('RETURN DISC IN THIS CASE',509,25,'#ffdd42')
-  }
-  return [el.toDataURL(),'']
- }
- sleeves.push([sleeve(false),sleeve(true)])
+ const sys=['PlayStation 2','Xbox','GameCube'][i>>2]
+ films.push([title,year,sys+' · '+type,desc,'','library/g'+i+'.webp'])
+ sleeves.push([['library/g'+i+'.webp',gameSources[i]],['','']])
 })
-
-let atlas=document.createElement('canvas');atlas.width=2048;atlas.height=2304
-let ctx=atlas.getContext('2d')
-const artworkReady=(async()=>{
- let count=0
- async function load(i){
-  let img=new Image();img.src=i<24?"shelf"+i+".jpg":sleeves[i][0][0];await img.decode()
-  let x=i%8*256,y=Math.floor(i/8)*384
-  ctx.drawImage(img,x,y,256,384);films[i].push(img.src)
-  $('msg').textContent='Stocking shelves · '+(++count)+' / '+films.length
+for(const [title,year,genres,runtime,id] of library){
+ films.push([title,year,genres.slice(0,2).join(' · '),runtime+' min  /  '+genres.join(' · '),'',''])
+ sleeves.push([['','https://www.themoviedb.org/movie/'+id],['','']])
+}
+function rentalBack(i){
+ const [name,year,genre,info]=films[i]
+ const page=document.createElement('canvas');page.width=600;page.height=840
+ const a=page.getContext('2d')
+ a.fillStyle='#edead9';a.fillRect(0,0,600,840)
+ a.fillStyle='#072f75';a.fillRect(0,0,600,120)
+ a.font='italic 900 57px Arial';a.fillStyle='#ffcb19';a.fillText('BLOCKBUSTER',36,81,510)
+ a.fillStyle='#10274f';a.font='bold 20px monospace';a.fillText('RENTAL COPY     HOUSTON, TX     '+(isGame(i)?'GAME':'DVD'),38,175)
+ a.fillRect(38,201,514,3)
+ function lines(txt,h,size){
+  let line='';a.font='bold '+size+'px Arial'
+  for(let w of txt.split(' ')){if(line&&a.measureText(line+' '+w).width>513){a.fillText(line,38,h,513);h+=size*1.12;line=''}line+=line?' '+w:w}
+  a.fillText(line,38,h,513)
  }
- for(let i=0;i<films.length;i+=4)await Promise.all([0,1,2,3].map(j=>load(i+j)))
- tex.needsUpdate=true
+ lines(name,270,name.length>45?33:43)
+ lines(year+'     '+genre,444,24);lines(info,512,23)
+ a.fillRect(38,633,514,3)
+ for(let j=0;j<109;j++)a.fillRect(43+j*4.6,677,1+(j*17+i)%4,62)
+ a.font='bold 19px monospace';a.fillText('BBV  04  '+String(100000+i)+'     RETURN IN CASE',44,779)
+ return page.toDataURL()
+}
+function backImage(i){return sleeves[i][1][0]||rentalBack(i)}
+// Build one uniform atlas for the shelves. Keep full-size poster pages out of the startup path.
+const cols=64,rows=Math.ceil(films.length/cols)
+const atlas=document.createElement('canvas');atlas.width=64*cols;atlas.height=88*rows
+const ctx=atlas.getContext('2d')
+const tex=new T.CanvasTexture(atlas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
+const jackets=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide})
+function cover(i){
+ let g=new T.PlaneGeometry(.16,.226),uv=g.attributes.uv
+ for(let j=0;j<4;j++)uv.setXY(j,(i%cols+.022+uv.getX(j)*.956)/cols,1-(Math.floor(i/cols)+.98-uv.getY(j)*.96)/rows)
+ return g
+}
+const imageFile=async src=>{const a=new Image();a.src=src;await a.decode();return a}
+const artworkReady=(async()=>{
+ const tasks=[]
+ for(let i=0;i<36;i++)tasks.push(async()=>{
+  let img=await imageFile(i<24?'shelf'+i+'.jpg':sleeves[i][0][0])
+  posterSheet.getContext('2d').drawImage(img,i%8*256,Math.floor(i/8)*384,256,384)
+  ctx.drawImage(img,64*i,0,64,88);films[i][5]=img.src
+ })
+ for(let start=0;start<library.length;start+=64)tasks.push(async()=>{
+  let img=await imageFile('library/t'+(start/64)+'.webp')
+  for(let n=0;n<64&&start+n<library.length;n++){
+   let i=start+n+36;ctx.drawImage(img,n%8*64,Math.floor(n/8)*88,64,88,i%cols*64,Math.floor(i/cols)*88,64,88)
+  }
+ })
+ let left=tasks.length
+ await Promise.all(Array.from({length:6},async()=>{while(tasks.length){await tasks.shift()();$('msg').textContent='Stocking shelves '+Math.floor(100*(1-tasks.length/left))+'%'}}))
+ tex.needsUpdate=true;posterMaterial.map.needsUpdate=true
 })()
-let tex=new T.CanvasTexture(atlas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=2
-let jackets=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide})
-function cover(i){let g=new T.PlaneGeometry(.16,.226),uv=g.attributes.uv;for(let j=0;j<4;j++)uv.setXY(j,(i%8+.01+uv.getX(j)*.98)/8,1-(Math.floor(i/8)+.99-uv.getY(j)*.98)/6);return g}
-let seed=0
+const book=new Map()
+async function jacket(i){
+ if(i<36)return sleeves[i][0][0]
+ const page=Math.floor((i-36)/64),n=(i-36)%64
+ if(!book.has(page)){
+  if(book.size>=3)book.delete(book.keys().next().value)
+  book.set(page,imageFile('library/s'+page+'.webp'))
+ }
+ const cv=document.createElement('canvas');cv.width=216;cv.height=304
+ cv.getContext('2d').drawImage(await book.get(page),n%8*216,Math.floor(n/8)*304,216,304,0,0,216,304)
+ return cv.toDataURL('image/jpeg',.93)
+}
+function thumbnail(i){
+ if(i<36)return films[i][5]
+ const cv=document.createElement('canvas');cv.width=64;cv.height=88
+ cv.getContext('2d').drawImage(atlas,i%64*64,Math.floor(i/64)*88,64,88,0,0,64,88)
+ return cv.toDataURL()
+}
+// A display run is contiguous. Sections share a single alphabetical sequence across bays.
+function stockShelves(items,films){
+ const areas=new Map(),distribute=(array,values)=>array.forEach((t,j)=>t.idx=values[Math.floor(j*values.length/array.length)])
+ for(const t of items){
+  let name=t.root.userData.title
+  if(!areas.has(name))areas.set(name,[])
+  areas.get(name).push(t)
+ }
+ const isGame=i=>i>=24&&i<36
+ const movies=films.map((_,i)=>i).filter(i=>!isGame(i))
+ const sortName=i=>films[i][0].replace(/^(the|a|an) /i,'')
+ const alpha=(a,b)=>sortName(a).localeCompare(sortName(b),'en')||films[a][1]-films[b][1]
+ for(let list of areas.values())list.sort((a,b)=>a.root.id-b.root.id||b.side-a.side||b.row-a.row||a.col-b.col)
+ for(let [sys,base] of [['PLAYSTATION 2',24],['XBOX',28],['GAMECUBE',32]]){
+  const list=areas.get(sys)
+  for(let t of list)t.idx=base+(t.row<2?2:0)+(t.col>=5?1:0)
+ }
+ const staff=areas.get('STAFF PICKS')
+ // Keep the memorable first pickup in the middle of the top row.
+ const choices=[5,18,14,10,8,6,23,1,0,16,15,20,11,3,12,17,2]
+ for(const [j,t] of staff.entries())t.idx=j<17?choices[j]:movies[(j*97+29)%movies.length]
+ const hits=movies.filter(i=>films[i][1]===2004).sort(alpha)
+ const releases=areas.get('NEW RELEASES')
+ const feature=['The Bourne Supremacy','Spider-Man 2','I, Robot','Shrek 2','Harry Potter and the Prisoner of Azkaban','Dodgeball','The Terminal']
+ const wall=hits.flatMap(i=>Array(feature.includes(films[i][0])?4:1).fill(i))
+ distribute(releases,wall)
+ const mapping={'ACTION':['Action','War','Western'],'FAMILY':['Family','Animation'],'THRILLERS':['Thriller','Crime','Mystery'],'COMEDY':['Comedy','Romance'],'DRAMA':['Drama','Music','History'],'SCI-FI':['Sci-Fi','Science Fiction','Fantasy'],'ADVENTURE':['Adventure'],'HORROR':['Horror'],'FAVORITES':[]}
+ const bins=Object.fromEntries(Object.keys(mapping).map(name=>[name,[]]))
+ const pool=movies.filter(i=>films[i][1]<2004).map(i=>{
+  const genres=films[i][2].split(' · ')
+  let options=Object.keys(mapping).filter(k=>mapping[k].some(g=>genres.includes(g)))
+  if(options.includes('FAMILY'))options=['FAMILY']
+  else if(options.includes('HORROR'))options=['HORROR']
+  return {i,options}
+ }).sort((a,b)=>a.options.length-b.options.length)
+ for(let {i,options} of pool){
+  const valid=options.filter(k=>bins[k].length<areas.get(k).length)
+  const score=k=>bins[k].length/areas.get(k).length
+  const name=valid.sort((a,b)=>score(a)-score(b))[0]||'FAVORITES'
+  bins[name].push(i)
+ }
+ for(let [name,ids] of Object.entries(bins)){
+  let places=areas.get(name)
+  if(name==='FAVORITES')for(let i of movies.slice(0,220))if(!ids.includes(i)&&ids.length<places.length*.65)ids.push(i)
+  if(!ids.length||ids.length>places.length)throw Error('Invalid shelf allocation in '+name)
+  distribute(places,ids.sort(alpha))
+ }
+ if(new Set(items.map(t=>t.idx)).size!==films.length)throw Error('Catalog has unreachable titles')
+}
+const screens=[]
+function tv(p){
+ const map=paint(()=>{},512,384).map
+ face(p,new T.MeshBasicMaterial({map}),0,0,.452,.975,.721)
+ screens.push(map)
+}
+let prevSpot=-1
+function updateSpots(){
+ const tick=Math.floor(performance.now()/7000)
+ if(tick===prevSpot)return
+ prevSpot=tick;redraw=true
+ const spots=[[28,'GAME','PASS'],[9,'NOW','RENTING'],[5,'MOVIE','PASS'],[24,'GAME','PASS'],[19,'NOW','RENTING'],[21,'MOVIE','PASS']]
+ screens.forEach((map,j)=>{
+  const [i,top,btm]=spots[(tick+j)%spots.length],a=map.image.getContext('2d')
+  a.fillStyle='#003592';a.fillRect(0,0,512,384)
+  a.fillStyle='#ffcb19';a.fillRect(0,306,512,78)
+  a.save();a.translate(15,58);a.rotate(-.09);a.fillRect(-5,-5,210,291)
+  a.drawImage(posterSheet,i%8*256,Math.floor(i/8)*384,256,384,0,0,200,281);a.restore()
+  a.font='italic 900 83px Arial';a.fillStyle='#fff';a.fillText(top,245,147,248)
+  a.fillStyle='#ffcb19';a.fillText(btm,245,225,248)
+  a.fillStyle='#003592';a.font='italic 900 39px Arial';a.fillText('BLOCKBUSTER',248,358,246)
+  map.needsUpdate=true
+ })
+}
+
 function bay(x,z,rot,count,title,back=false){
- let root=group(s,x,0,z);root.rotation.y=rot;let len=count*.19+.08,ht=back?2.16:1.455,first=seed++*5
+ let root=group(s,x,0,z);root.rotation.y=rot;let len=count*.19+.08,ht=back?2.16:1.455
  block(x,z,rot? .83:len,rot?len:.83,root)
  shadow(store,x,z,rot?1.84:len*1.32,rot?len*1.32:1.84)
  b(root,0x202535,0,ht/2,0,len,ht,.23);b(root,0x101521,0,.083,0,len,.166,.77)
@@ -330,19 +480,17 @@ for(let side of back?[1]:[1,-1]){
  b(h,y,0,ht+.082,.206,board.length>14?3.18:1.38,.178,.043)
  label(h,board,0,ht+.082,.23,board.length>14?3.13:1.32,.156,'#073889','#ffce25',false)
  for(let u of [-1,1])for(let i=0;i<3;i++)b(h,0x30251d,u*(len/2-.09),ht/2,.19+i*.089,.009,ht,.009)
-for(let j=0;j<(back?7:5);j++){
- let level=.29+j*.238
+if(count===10){
+  b(h,navy,0,1.72,.26,1.88,.55,.067)
+  label(h,'GAME PASS',0,1.81,.3,1.63,.255)
+  label(h,'ASK AT CHECKOUT',0,1.589,.3,1.31,.096,'#fff','#073889')
+ }
+ for(let j=0;j<(count===10?4:back?7:5);j++){
+ let level=.29+j*.238+(count===10?.238:0)
  b(h,k,0,level-.121,.24,len,.019,.29);b(h,0x2e2220,0,level-.089,.384,len,.013,.012);b(h,0x271d19,0,level-.067,.384,len,.008,.012);for(let u=0;u<count;u+=3)b(h,k,(u-count/2)*.19,level-.092,.384,.007,.062,.008)
  for(let i=0;i<count;i++){
- let xx=(i-(count-1)/2)*.19,idx=(first+j*7+i+(side<0?10:0))%24
- if(title==='NEW RELEASES')idx=[4,9,19,21,22][(i+j*2)%5]
- const picks={'ACTION':[1,6,12,13,7,22,23],'COMEDY':[5,4,8,19,21,15],'SCI-FI':[0,9,13,16,22],'DRAMA':[3,10,11,14,15,19],'THRILLERS':[7,17,23,1,2],'FAMILY':[18,20,5,16,8,14]}
- if(picks[title])idx=picks[title][(i+j*2+(side<0?1:0))%picks[title].length]
- if(title==='PLAYSTATION 2')idx=24+(i+2*j)%4
- if(title==='XBOX')idx=28+(i+j)%4
- if(title==='GAMECUBE')idx=32+(i+j)%4
- if(!first&&j===4&&i===Math.floor(count/2))idx=0
- let zz=.345
+ let xx=(i-(count-1)/2)*.19,idx=0
+let zz=.345
  
  {
  let p=V(xx,level,zz*side);p.x*=side;p.applyAxisAngle(V(0,1,0),rot).add(V(x,0,z))
@@ -357,14 +505,15 @@ for(let j=0;j<(back?7:5);j++){
 }
 // The middle aisle runs from the front doors to New Releases.
 bay(0,4.32,0,17,'STAFF PICKS')
-for(let [x,front,rear] of [[-7.35,'FAMILY','FAMILY'],[-4.52,'COMEDY','DRAMA'],[-1.72,'FAVORITES','COMEDY'],[1.72,'ACTION','THRILLERS'],[4.52,'SCI-FI','ACTION'],[7.35,'PLAYSTATION 2','SCI-FI']]){
+for(let [x,front,rear] of [[-7.35,'FAMILY','HORROR'],[-4.52,'COMEDY','DRAMA'],[-1.72,'FAVORITES','COMEDY'],[1.72,'ACTION','THRILLERS'],[4.52,'SCI-FI','ACTION'],[7.35,'ADVENTURE','SCI-FI']]){
  bay(x,-.36,pi/2,31,front);bay(x,-9.02,pi/2,31,rear)
 }
 for(let i=-1;i<=1;i++)bay(6.24*i,-14.69,0,32,'NEW RELEASES',true)
 for(let j=0;j<4;j++){
  bay(-10.09,-10.94+6.2*j,pi/2,32,['DRAMA','FAMILY','COMEDY','FAVORITES'][j],true)
- bay(10.09,-10.94+6.2*j,-pi/2,32,['ACTION','THRILLERS','XBOX','GAMECUBE'][j],true)
+ if(j<3)bay(10.09,-10.94+6.2*j,-pi/2,32,['ACTION','THRILLERS','DRAMA'][j],true)
 }
+;['PLAYSTATION 2','XBOX','GAMECUBE'].forEach((name,i)=>bay(10.09,5.6+i*2.05,-pi/2,10,name,true))
 function banner(x,z,txt,width,angle=0,blue=false,h=3.07){
  let p=group(store,x,h,z);p.rotation.y=angle
  for(let a of [-1,1])b(p,metal,a*width*.39,(4.1-h)/2,0,.012,4.1-h,.012)
@@ -387,7 +536,7 @@ function endcap(x,z,idx,angle=0){
  let post=group(store,x,.81,z);post.rotation.y=angle
  b(post,navy,0,0,0,.775,1.37,.042)
  b(post,y,0,.047,.03,.715,1.01,.015)
- mesh(post,cover(idx),jackets,0,.046,.049).scale.set(4.25,4.28,1)
+ mesh(post,poster(idx),posterMaterial,0,.046,.049).scale.set(4.25,4.28,1)
  label(post,idx>=24?'RENT A GAME':'RENT IT TONIGHT',0,-.559,.046,.71,.136)
 }
 for(let [i,x] of [-7.35,-4.52,-1.72,1.72,4.52,7.35].entries()){
@@ -397,7 +546,7 @@ for(let [i,x] of [-7.35,-4.52,-1.72,1.72,4.52,7.35].entries()){
 for(let x of [-7,-4,4,7]){
  let frame=group(glass,x,1.92,.08)
  b(frame,k,0,0,0,1.13,1.58,.052)
- mesh(frame,cover(x===-7?19:x<0?21:x===4?22:4),jackets,0,0,.036).scale.set(6.6,6.6,1)
+ mesh(frame,poster(x===-7?19:x<0?21:x===4?22:4),posterMaterial,0,0,.036).scale.set(6.6,6.6,1)
 }
 label(glass,'THANK YOU, HOUSTON',0,2.57,.13,3.6,.35,'#fff','#103781')
 b(store,0x0c214a,0,.009,13.51,3.67,.016,2.23)
@@ -435,25 +584,26 @@ for(let [x,z,idx] of [[-2.83,4.19,5],[2.83,4.19,9],[-3.3,-6.51,21],[3.3,-6.51,4]
  b(p,k,0,.94,0,.075,1.38,.075);p.rotation.y=-Math.sign(x)*.29
  b(p,black,0,0,0,1.1,.86,.83,.062)
  b(p,navy,0,0,.421,.996,.733,.039,.018)
- mesh(p,cover(idx),jackets,-.25,0,.452).scale.set(2.91,3.02,1)
- label(p,'NOW',.235,.08,.451,.388,.147);label(p,'RENTING',.235,-.059,.451,.438,.133)
+ tv(p)
  for(let j=0;j<14;j++)b(p,0x0a2044,0,j*.05-.333,.459,.966,.004,.003)
 }
 
 batch(store)
+stockShelves(slots,films)
 for(let root of sections){
  let items=slots.filter(t=>t.root===root),cases=new T.InstancedMesh(new T.BoxGeometry(.169,.231,.03),new T.MeshBasicMaterial({color:black}),items.length),pages=[]
- items.forEach((t,i)=>{let m=new T.Matrix4().makeRotationFromEuler(new T.Euler(-.095,t.side<0?pi:0,0,'YXZ')).setPosition(t.local);cases.setMatrixAt(i,m);let g=cover(t.idx).translate(0,0,.016).applyMatrix4(m);pages.push(g);
+ const gameRack=isGame(items[0].idx)
+ items.forEach((t,i)=>{let m=new T.Matrix4().makeRotationFromEuler(new T.Euler(-.095,t.side<0?pi:0,0,'YXZ')).setPosition(t.local);cases.setMatrixAt(i,m);let g=(gameRack?poster:cover)(t.idx).translate(0,0,.016).applyMatrix4(m);pages.push(g);
  t.show=on=>{t.out=!on;cases.setMatrixAt(i,on?m:new T.Matrix4().makeScale(0,0,0));cases.instanceMatrix.needsUpdate=true;let pos=merged.attributes.position;pos.array.set(on?g.attributes.position.array:new Float32Array(12),i*12);pos.needsUpdate=true}
  })
- let merged=mergeGeometries(pages);mesh(root,merged,jackets);root.add(cases)
+ let merged=mergeGeometries(pages);mesh(root,merged,gameRack?posterMaterial:jackets);root.add(cases)
 }
 const player=group(s),floorShadow=shadow(s,0,0,1.2,.82),mark=mesh(s,new T.BoxGeometry(.188,.245,.038),new T.MeshBasicMaterial({color:0xffce1c})),carry=group(s)
 mark.visible=carry.visible=false
 b(carry,0x0b1424,0,0,0,.169,.231,.03,.006);let print=mesh(carry,cover(0),jackets,0,0,.016)
 let sticker=face(carry,new T.MeshBasicMaterial(),0,0,-.016,.16,.226);sticker.rotation.y=pi
 function loadRear(i){
- let texture=new T.TextureLoader().load(sleeves[i][1][0],()=>redraw=true);texture.colorSpace=T.SRGBColorSpace
+ let texture=new T.TextureLoader().load(backImage(i),()=>redraw=true);texture.colorSpace=T.SRGBColorSpace
  sticker.material.map?.dispose();sticker.material.map=texture;sticker.material.needsUpdate=true
 }
 let pos=player.position,heading=pi,yaw=0,pitch=.22,dist=3.16,walk=0,phase=0,motion=0,turn=0,focus=null,busy=null,held=null,peek=0,time=0,flash=0,notes='',keys={},joy={x:0,y:0},actor,bones={},rest={},world={},q0={},up=V(0,1,0),clock=new T.Clock()
@@ -533,6 +683,11 @@ function nearbyFixture(){
  return null
 }
 function applyViewLink(){
+ if(location.hash==='#games'&&!held&&!busy&&!inspecting){
+  leaveRack();pos.set(8.9,0,7.65);heading=pi/2;yaw=-pi/2
+  focus=slots.find(t=>t.root.userData.title==='XBOX'&&t.row===3&&t.col===4)
+  document.body.classList.add('walking');engage();return
+ }
  const f=fixtureViews[location.hash.slice(1)]
  if(!f||busy||held||inspecting)return
  document.body.classList.add('walking')
@@ -601,7 +756,7 @@ function animate(dt){
  if(t>=.58&&!a.touch){
  a.touch=true
  if(a.returning){held.show(true);held=null;carry.visible=false;say('Returned to shelf',1.4)}
- else{held=a.slot;held.show(false);print.geometry.dispose();print.geometry=cover(held.idx);loadRear(held.idx);carry.visible=true}
+ else{held=a.slot;held.show(false);print.geometry.dispose();print.geometry=(held.idx<36?poster:cover)(held.idx);print.material=held.idx<36?posterMaterial:jackets;loadRear(held.idx);carry.visible=true}
  }
  if(t>=1.63){walkingRack=false;busy=null;motion=0;if(held&&!a.returning)inspectCase()}
 }
@@ -676,7 +831,7 @@ function ui(){
  let item=held||focus,kind=held?'IN HAND':browsing?focus.root.userData.title:'ON SHELF'
  $('act').hidden=!!busy||!item;$('tag').hidden=!!busy||!item||(!held&&!browsing)
  if(item&&(item!==last||mode!==kind)){
- let [title,year,genre,desc,col,url]=films[item.idx];$('name').textContent=title;$('desc').textContent=desc;$('art').src=url;$('year').textContent=year+'  ·  '+genre;$('state').textContent=kind
+ let [title,year,genre,desc,col,url]=films[item.idx];$('name').textContent=title;$('desc').textContent=desc;$('art').src=thumbnail(item.idx);if(item.idx>=36)jacket(item.idx).then(src=>{if(last===item)$('art').src=src}).catch(()=>{});$('year').textContent=year+'  ·  '+genre;$('state').textContent=kind
  $('act').textContent=held?'B   ·   Bag item':browsing?'E   ·   Pick up':'E   ·   Browse'
  $('opts').hidden=!held;$('browse').hidden=true;last=item;mode=kind
  }
@@ -718,7 +873,7 @@ function joystick(e){let a=$('stick').getBoundingClientRect(),x=e.clientX-a.x-a.
 $('stick').onpointerdown=e=>{$('stick').setPointerCapture(e.pointerId);joystick(e)}
 $('stick').onpointermove=e=>{if($('stick').hasPointerCapture(e.pointerId))joystick(e)}
 $('stick').onlostpointercapture=()=>{joy={x:0,y:0};$('dot').style.transform=''}
-function frame(){if(inspecting){if(anim)anim();requestAnimationFrame(frame);return}let dt=min(.25,clock.getDelta());time+=dt;
+function frame(){if(inspecting){if(anim)anim();requestAnimationFrame(frame);return}let dt=min(.25,clock.getDelta());time+=dt;if(!browsing)updateSpots();
  if(browsing&&!redraw&&lastFocus===focus){requestAnimationFrame(frame);return}
  let n=max(1,Math.ceil(dt/.022));for(let i=0;i<n;i++)go(dt/n);view(dt);ui()
  let stamp=[pos.x,pos.z,heading,walk,lean,peek,yaw,pitch,dist,held?.idx,browsing].map(n=>typeof n==='number'?n.toFixed(4):n).join('/')
@@ -741,7 +896,7 @@ let spine=face(dvd,new T.MeshBasicMaterial(),-.718,0,0,.151,1.968);spine.rotatio
 function spineMap(i){
  let cv=document.createElement('canvas');cv.width=112;cv.height=1440;let a=cv.getContext('2d')
  a.fillStyle='#0a1e43';a.fillRect(0,0,112,1440);a.fillStyle='#ffc938';a.fillRect(0,0,112,110);a.fillRect(0,1310,112,130)
- a.textAlign='center';a.fillStyle='#14213c';a.font='italic 900 39px Arial';a.fillText(i<24?'DVD':'GAME',56,67);a.font='bold 35px Arial';a.fillText(films[i][1],56,1390)
+ a.textAlign='center';a.fillStyle='#14213c';a.font='italic 900 39px Arial';a.fillText(isGame(i)?'GAME':'DVD',56,67);a.font='bold 35px Arial';a.fillText(films[i][1],56,1390)
  a.translate(56,710);a.rotate(pi/2);a.fillStyle='white';a.font='italic 900 68px Arial';a.fillText(films[i][0].toUpperCase(),0,24,1115)
  let tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;return tx
 }
@@ -765,14 +920,24 @@ function inspectCase(){
  if(inspecting){closeCase();return}
  if(!inspectionRenderer){inspectionRenderer=new T.WebGLRenderer({alpha:true,antialias:true});inspectionRenderer.setPixelRatio(min(2,devicePixelRatio));stage.prepend(inspectionRenderer.domElement)}
  keys={};joy={x:0,y:0};drag=null;inspecting=true;ix=held.idx;let n=++token
- $('inspect').hidden=false;$('summary').hidden=true;$('movie').textContent=films[ix][0];$('overline').textContent=(ix<24?'DVD':'GAME')+'   /   '+films[ix][1]+'   /   '+films[ix][2].toUpperCase()
- $('story').textContent=films[ix][3]+(ix>=24?' • Recreated store rental sleeve.':'');for(let node of $('summary').children)if(!['story'].includes(node.id)&&node!==$('summary').firstElementChild)node.hidden=ix>=24;$('srcF').href=sleeves[ix][0][1];$('srcB').href=sleeves[ix][1][1]
+ $('inspect').hidden=false;$('summary').hidden=true;$('movie').textContent=films[ix][0];$('overline').textContent=(isGame(ix)?'GAME':'DVD')+'   /   '+films[ix][1]+'   /   '+films[ix][2].toUpperCase()
+ $('story').textContent=films[ix][3]+(ix>=24?' • Recreated rental back.':'')
+ $('srcF').href=sleeves[ix][0][1];$('srcF').textContent=ix>=36?'Film details':'Front'
+ $('srcB').hidden=ix>=24;$('srcB').href=sleeves[ix][1][1]
+ $('srcB').previousSibling.textContent=ix>=24?'':' · '
  rot=.27;tilt=-.04;panX=panY=0;mag=1;anim=null
  for(let [m,k] of [[front,0],[rear,1],[spine,2]]){
  let old=m.material.map;if(old)old.dispose()
- let tx=k===2?spineMap(ix):new T.TextureLoader().load(sleeves[ix][k][0],()=>{if(token===n)updateCase()})
+ let tx=k===2?spineMap(ix):new T.TextureLoader().load(k===1?backImage(ix):ix<36?sleeves[ix][0][0]:thumbnail(ix),()=>{if(token===n)updateCase()})
  tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;m.material.map=tx;m.material.needsUpdate=true
  }
+ if(ix>=36)jacket(ix).then(url=>{
+  if(token!==n)return
+  let hi=new T.TextureLoader().load(url,()=>{
+   if(token!==n){hi.dispose();return}
+   hi.colorSpace=T.SRGBColorSpace;hi.anisotropy=4;front.material.map.dispose();front.material.map=hi;updateCase()
+  })
+ }).catch(()=>{})
  updateCase()
 }
 function closeCase(){redraw=true;inspecting=false;anim=null;$('inspect').hidden=true;points.clear();keys={};clock.getDelta();$('done').blur()}
